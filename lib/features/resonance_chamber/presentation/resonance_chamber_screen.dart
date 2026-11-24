@@ -8,7 +8,9 @@ import '../../../core/design_system/tokens/app_colors.dart';
 import '../../../core/design_system/tokens/app_font_sizes.dart';
 import '../../../core/design_system/tokens/app_spacing.dart';
 import '../../../core/design_system/tokens/app_typography.dart';
+import '../../../core/design_system/widgets/hikaru_back_button.dart';
 import '../../../core/design_system/widgets/hikaru_pill_button.dart';
+import '../../../core/keyboard/dismiss_keyboard.dart';
 import '../../../core/media/remote_image.dart';
 import '../../../core/media/remote_image_prefetch.dart';
 import '../../../core/media/remote_image_store.dart';
@@ -32,114 +34,245 @@ import 'resonance_sections.dart';
 /// moving cymatics (touch makes the light swell), and the daily ritual.
 ///
 /// No frequency audio plays on this screen.
+///
+/// A keyboard that arrives from the previous screen is closed here. This view
+/// has no text field, so a number pad would otherwise stay up and cover the
+/// way into the sanctuary.
 class ResonanceChamberScreen extends ConsumerWidget {
   const ResonanceChamberScreen({super.key});
 
   static const double _horizontalPadding = 24;
   static const double _heroScreenRatio = 0.46;
-  static const double _minHeroHeight = 280;
   static const double _maxHeroHeight = 440;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final mediaQuery = MediaQuery.of(context);
-    final insets = mediaQuery.padding;
-    final heroHeight = (mediaQuery.size.height * _heroScreenRatio).clamp(
-      _minHeroHeight,
-      _maxHeroHeight,
-    );
+    final insets = MediaQuery.paddingOf(context);
     final recommendation = _resolveRecommendation(ref);
     warmRemoteImages(ref.read(remoteImageCacheProvider), RemoteImages.homeTabs);
 
     final crystal = recommendation?.crystal;
 
-    return Scaffold(
-      backgroundColor: resonanceChamberColor,
-      body: Column(
-        children: [
-          SizedBox(height: insets.top + AppSpacing.s8),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: _horizontalPadding),
-            child: _ProtocolHeadline(),
-          ),
-          const SizedBox(height: AppSpacing.s8),
-          SizedBox(
-            width: double.infinity,
-            height: heroHeight,
-            child: crystal == null
-                ? const CrystalScenePhoto(crystal: null)
-                : CrystalCymaticPortrait(
-                    crystal: crystal,
-                    interactive: true,
-                    touchSemanticLabel: l10n.resonanceCrystalTouchHint,
+    return _ReleaseStuckKeyboard(
+      child: Scaffold(
+        backgroundColor: resonanceChamberColor,
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            final heroHeight = _heroHeight(constraints.maxHeight, insets.top);
+            return Column(
+              children: [
+                SizedBox(height: insets.top + AppSpacing.s8),
+                if (context.canPop())
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpacing.s16,
+                      0,
+                      AppSpacing.s16,
+                      AppSpacing.s8,
+                    ),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: HikaruRouteBack(),
+                    ),
                   ),
-          ),
-          if (crystal != null)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.s4),
-              child: ExcludeSemantics(
-                child: Text(
-                  l10n.resonanceCrystalTouchHint,
-                  textAlign: TextAlign.center,
-                  style: AppTypography.body.copyWith(
-                    color: AppColors.fog.withValues(alpha: 0.75),
-                    fontSize: AppFontSizes.s11,
-                    letterSpacing: 0.4,
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: _horizontalPadding),
+                  child: _ProtocolHeadline(),
+                ),
+                const SizedBox(height: AppSpacing.s8),
+                SizedBox(
+                  width: double.infinity,
+                  height: heroHeight,
+                  child: crystal == null
+                      ? const CrystalScenePhoto(crystal: null)
+                      : CrystalCymaticPortrait(
+                          crystal: crystal,
+                          interactive: true,
+                          touchSemanticLabel: l10n.resonanceCrystalTouchHint,
+                        ),
+                ),
+                if (crystal != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.s4),
+                    child: ExcludeSemantics(
+                      child: Text(
+                        l10n.resonanceCrystalTouchHint,
+                        textAlign: TextAlign.center,
+                        style: AppTypography.body.copyWith(
+                          color: AppColors.fog.withValues(alpha: 0.75),
+                          fontSize: AppFontSizes.s11,
+                          letterSpacing: 0.4,
+                        ),
+                      ),
+                    ),
+                  ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.s12,
+                      AppSpacing.s8,
+                      AppSpacing.s12,
+                      AppSpacing.s8,
+                    ),
+                    child: Column(
+                      children: [
+                        if (recommendation != null)
+                          _CrystalName(recommendation: recommendation)
+                        else
+                          const _MissingCrystal(),
+                        if (recommendation != null) ...[
+                          const SizedBox(height: AppSpacing.s12),
+                          _RitualTitle(title: l10n.resonanceDailyRitual),
+                          const SizedBox(height: AppSpacing.s10),
+                          _DailyRitualSteps(
+                            recommendation: recommendation,
+                            crystalTrack: ref
+                                .watch(
+                                  crystalTrackDurationProvider(
+                                    recommendation.crystal,
+                                  ),
+                                )
+                                .value,
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.s12,
-                AppSpacing.s8,
-                AppSpacing.s12,
-                math.max(AppSpacing.s16, insets.bottom + AppSpacing.s8),
-              ),
-              child: Column(
-                children: [
-                  if (recommendation != null)
-                    _CrystalName(recommendation: recommendation)
-                  else
-                    const _MissingCrystal(),
-                  if (recommendation != null) ...[
-                    const SizedBox(height: AppSpacing.s12),
-                    _RitualTitle(title: l10n.resonanceDailyRitual),
-                    const SizedBox(height: AppSpacing.s10),
-                    _DailyRitualSteps(
-                      recommendation: recommendation,
-                      crystalTrack: ref
-                          .watch(
-                            crystalTrackDurationProvider(
-                              recommendation.crystal,
-                            ),
-                          )
-                          .value,
-                    ),
-                  ],
-                  const SizedBox(height: AppSpacing.s16),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.s12,
-                    ),
-                    child: HikaruPillButton(
-                      label: l10n.resonanceEnterSanctuary,
-                      onPressed: () => _enterSanctuary(context, ref),
-                      buttonHeight: AppSpacing.s56,
-                      blurRadius: 8,
-                      shadowAlpha: 0.25,
-                      borderAlpha: 0.3,
-                      labelStyle: AppTypography.journeyLabel,
-                    ),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    _horizontalPadding,
+                    AppSpacing.s8,
+                    _horizontalPadding,
+                    math.max(AppSpacing.s16, insets.bottom + AppSpacing.s8),
                   ),
-                ],
-              ),
+                  child: HikaruPillButton(
+                    label: l10n.resonanceEnterSanctuary,
+                    onPressed: () => _enterSanctuary(context, ref),
+                    buttonHeight: AppSpacing.s56,
+                    blurRadius: 8,
+                    shadowAlpha: 0.25,
+                    borderAlpha: 0.3,
+                    labelStyle: AppTypography.journeyLabel,
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// Portrait height that still leaves the sanctuary button on screen.
+///
+/// [bodyHeight] is the space under the keyboard, when one is open.
+double _heroHeight(double bodyHeight, double topInset) {
+  const headline = 78.0;
+  const hint = 28.0;
+  const button = 96.0;
+  const gaps = 24.0;
+  final room = math.max(
+    120.0,
+    bodyHeight - topInset - headline - hint - button - gaps,
+  );
+  final desired = (bodyHeight * ResonanceChamberScreen._heroScreenRatio).clamp(
+    120.0,
+    ResonanceChamberScreen._maxHeroHeight,
+  );
+  return math.min(desired, room);
+}
+
+/// Drops a keyboard that belongs to a screen already left behind.
+///
+/// Hiding the Flutter client is not enough after the camera: that view can be
+/// the iOS first responder. A silent field takes responder status, which
+/// closes the number pad, and then releases it.
+class _ReleaseStuckKeyboard extends StatefulWidget {
+  const _ReleaseStuckKeyboard({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_ReleaseStuckKeyboard> createState() => _ReleaseStuckKeyboardState();
+}
+
+class _ReleaseStuckKeyboardState extends State<_ReleaseStuckKeyboard>
+    with WidgetsBindingObserver {
+  final FocusNode _node = FocusNode(debugLabel: 'release-stuck-keyboard');
+  final TextEditingController _controller = TextEditingController();
+  var _closing = false;
+  var _tries = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _release());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _node.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeMetrics() {
+    final views = WidgetsBinding.instance.platformDispatcher.views;
+    if (views.isEmpty) return;
+    if (views.first.viewInsets.bottom == 0) {
+      _closing = false;
+      _tries = 0;
+      return;
+    }
+    _release();
+  }
+
+  void _release() {
+    if (!mounted || _closing || _tries >= 4) return;
+    _closing = true;
+    _tries += 1;
+    dismissKeyboard();
+    _node.requestFocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _node.unfocus();
+      dismissKeyboard();
+      _closing = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: (_) => dismissKeyboard(),
+          child: widget.child,
+        ),
+        Offstage(
+          child: ExcludeSemantics(
+            child: EditableText(
+              controller: _controller,
+              focusNode: _node,
+              readOnly: true,
+              showCursor: false,
+              keyboardType: TextInputType.none,
+              style: const TextStyle(fontSize: 1),
+              cursorColor: const Color(0x00000000),
+              backgroundCursorColor: const Color(0x00000000),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

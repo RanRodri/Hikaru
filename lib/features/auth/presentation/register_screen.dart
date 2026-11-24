@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/design_system/widgets/hikaru_back_button.dart';
 import '../../../core/design_system/tokens/app_colors.dart';
 import '../../../core/design_system/tokens/app_font_sizes.dart';
 import '../../../core/design_system/tokens/app_spacing.dart';
@@ -179,12 +180,22 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         context.go(route);
         return;
       }
+      // Resume after leaving the code screen: allow Resend immediately.
+      final codeJustSent = outcome != AuthSignUpOutcome.confirmationResume;
       context.push(
         AppRoutes.confirmSignUp,
-        extra: PendingConfirmation(username: username, password: password),
+        extra: PendingConfirmation(
+          username: username,
+          password: password,
+          codeJustSent: codeJustSent,
+        ),
       );
     } on AuthRequestException catch (error) {
       if (!mounted) return;
+      if (error.message == AuthRequestException.accountExists) {
+        context.go(AppRoutes.loginAccountExists);
+        return;
+      }
       setState(() => _formError = error.message);
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -198,7 +209,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     return AuthPage(
       overlay: AuthBackground.registerOverlay,
       content: [
-        const SizedBox(height: AppSpacing.s100),
+        const SizedBox(height: AppSpacing.s24),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: HikaruBackButton(onPressed: _busy ? null : _handleBack),
+        ),
+        const SizedBox(height: AppSpacing.s40),
         Text(
           l10n.registerTitle,
           textAlign: TextAlign.center,

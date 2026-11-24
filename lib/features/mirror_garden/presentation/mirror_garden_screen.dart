@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/design_system/widgets/hikaru_back_button.dart';
 import '../../../core/design_system/tokens/app_colors.dart';
+import '../../../core/keyboard/dismiss_keyboard.dart';
 import '../../../core/design_system/tokens/app_font_sizes.dart';
 import '../../../core/design_system/tokens/app_radii.dart';
 import '../../../core/design_system/tokens/app_spacing.dart';
@@ -56,7 +58,10 @@ class _MirrorGardenScreenState extends ConsumerState<MirrorGardenScreen> {
     _preview = widget.initialPreview;
   }
 
-  void _openResonanceChamber() => context.push(AppRoutes.resonanceChamber);
+  void _openResonanceChamber() {
+    dismissKeyboard();
+    context.push(AppRoutes.resonanceChamber);
+  }
 
   /// CONTINUE keeps this photo as day 1 of the cycle. Skip leaves no photo.
   /// Either way the crystal recommendation stays as the quiz left it.
@@ -87,6 +92,7 @@ class _MirrorGardenScreenState extends ConsumerState<MirrorGardenScreen> {
         .push<Uint8List>(
           MaterialPageRoute(builder: (_) => const FaceCameraScreen()),
         );
+    dismissKeyboard();
     if (!mounted || bytes == null) return;
     setState(() => _preview = bytes);
   }
@@ -109,6 +115,8 @@ class _MirrorGardenScreenState extends ConsumerState<MirrorGardenScreen> {
       messenger.showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context).mirrorPhotoError)),
       );
+    } finally {
+      dismissKeyboard();
     }
   }
 
@@ -116,10 +124,13 @@ class _MirrorGardenScreenState extends ConsumerState<MirrorGardenScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final insets = MediaQuery.paddingOf(context);
-    final topSpace = math.max(
-      MirrorGardenScreen._headerTop,
-      insets.top + MirrorGardenScreen._minInsetGap,
-    );
+    final hasBack = context.canPop();
+    final topSpace = hasBack
+        ? insets.top + AppSpacing.s8
+        : math.max(
+            MirrorGardenScreen._headerTop,
+            insets.top + MirrorGardenScreen._minInsetGap,
+          );
     final bottomSpace = math.max(
       MirrorGardenScreen._bottomGap,
       insets.bottom + MirrorGardenScreen._minInsetGap,
@@ -151,6 +162,13 @@ class _MirrorGardenScreenState extends ConsumerState<MirrorGardenScreen> {
             ),
             child: Column(
               children: [
+                if (hasBack) ...[
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: HikaruRouteBack(),
+                  ),
+                  const SizedBox(height: AppSpacing.s16),
+                ],
                 Opacity(
                   opacity: 0.85,
                   child: Text(

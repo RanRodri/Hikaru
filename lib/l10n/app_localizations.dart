@@ -470,6 +470,12 @@ abstract class AppLocalizations {
   /// **'Your session has ended. Sign in again to continue; your progress on this phone is kept.'**
   String get loginSessionExpired;
 
+  /// No description provided for @loginAccountExists.
+  ///
+  /// In en, this message translates to:
+  /// **'This account already exists. Sign in with your username and password. If you have not confirmed your email yet, we will take you to the verification code.'**
+  String get loginAccountExists;
+
   /// No description provided for @loginOr.
   ///
   /// In en, this message translates to:
@@ -649,6 +655,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter the code'**
   String get resetErrorCode;
+
+  /// No description provided for @resetErrorUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email before resetting your password. Sign in with your username and the password you chose to enter the verification code.'**
+  String get resetErrorUnconfirmed;
 
   /// No description provided for @resetRemember.
   ///
@@ -1219,6 +1231,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SWIPE UP TO TAKE THE PHOTO'**
   String get mirrorCameraHint;
+
+  /// No description provided for @mirrorCameraFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Center your face'**
+  String get mirrorCameraFrame;
 
   /// No description provided for @mirrorCameraCaptureSemantics.
   ///

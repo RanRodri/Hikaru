@@ -7,6 +7,7 @@ import '../../../core/design_system/tokens/app_colors.dart';
 import '../../../core/design_system/tokens/app_font_sizes.dart';
 import '../../../core/design_system/tokens/app_spacing.dart';
 import '../../../core/design_system/tokens/app_typography.dart';
+import '../../../core/design_system/widgets/hikaru_back_button.dart';
 import '../../../core/design_system/widgets/hikaru_pill_button.dart';
 import '../../../core/media/remote_image.dart';
 import '../../../core/router/app_routes.dart';
@@ -37,7 +38,7 @@ class RitualReadyScreen extends StatelessWidget {
     final screenHeight = MediaQuery.sizeOf(context).height;
     final topSpace = math.max(
       math.min(_titleTop, screenHeight * _titleTopRatio),
-      insets.top + _minInsetGap,
+      insets.top + _minInsetGap + HikaruBackButton.size,
     );
     final bottomSpace = math.max(_footerBottom, insets.bottom + _minInsetGap);
 
@@ -62,6 +63,25 @@ class RitualReadyScreen extends StatelessWidget {
                   AppColors.black.withValues(alpha: 0.6),
                 ],
                 stops: const [0, 0.45, 1],
+              ),
+            ),
+          ),
+          const Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SafeArea(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.s16,
+                  AppSpacing.s8,
+                  AppSpacing.s16,
+                  0,
+                ),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: HikaruRouteBack(),
+                ),
               ),
             ),
           ),

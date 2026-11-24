@@ -209,6 +209,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu sesión terminó. Vuelve a iniciar sesión para continuar; tu progreso en este teléfono se conserva.';
 
   @override
+  String get loginAccountExists =>
+      'Esta cuenta ya existe. Inicia sesión con tu usuario y contraseña. Si aún no confirmaste el correo, te llevaremos al código de verificación.';
+
+  @override
   String get loginOr => 'o';
 
   @override
@@ -300,6 +304,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get resetErrorCode => 'Ingresa el código';
+
+  @override
+  String get resetErrorUnconfirmed =>
+      'Confirma tu correo antes de restablecer la contraseña. Inicia sesión con tu usuario y la contraseña que elegiste para ingresar el código de verificación.';
 
   @override
   String get resetRemember => '¿Recuerdas tu contraseña? ';
@@ -598,6 +606,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mirrorCameraHint => 'DESLIZA HACIA ARRIBA PARA TOMAR LA FOTO';
+
+  @override
+  String get mirrorCameraFrame => 'Centra tu rostro';
 
   @override
   String get mirrorCameraCaptureSemantics => 'Tomar foto';

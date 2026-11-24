@@ -9,8 +9,14 @@ abstract final class AppRoutes {
   /// Login after Cognito ended the session, with a note explaining why.
   static const String loginSessionExpired = '$login?expired=1';
 
+  /// Login after register found an existing account (confirm or sign in).
+  static const String loginAccountExists = '$login?account=1';
+
   static bool isSessionExpired(Map<String, String> query) =>
       query['expired'] == '1';
+
+  static bool isAccountExists(Map<String, String> query) =>
+      query['account'] == '1';
   static const String register = '/register';
   static const String confirmSignUp = '/confirm-sign-up';
   static const String resetPassword = '/reset-password';

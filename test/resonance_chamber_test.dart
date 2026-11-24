@@ -109,6 +109,40 @@ void main() {
     expect(find.text('The Garden of Harmony'), findsNothing);
     expect(_sceneImage('jade.png'), findsOneWidget);
   });
+
+  testWidgets('keeps the sanctuary button above an open keyboard', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    tester.view.viewInsets = const FakeViewPadding(bottom: 336);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetViewInsets);
+
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    await container.read(selectedCrystalProvider.notifier).select(Crystal.jade);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.dark,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const ResonanceChamberScreen(),
+        ),
+      ),
+    );
+    await _pumpReveal(tester);
+
+    final button = find.text('ENTER MY HIKARU SANCTUARY');
+    expect(button, findsOneWidget);
+    final keyboardTop = 844 - 336;
+    expect(tester.getRect(button).bottom, lessThan(keyboardTop));
+  });
 }
 
 Finder _sceneImage(String fileName) => find.byWidgetPredicate(

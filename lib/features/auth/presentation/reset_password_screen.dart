@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/design_system/widgets/hikaru_back_button.dart';
 import '../../../core/design_system/tokens/app_colors.dart';
 import '../../../core/design_system/tokens/app_font_sizes.dart';
 import '../../../core/design_system/tokens/app_spacing.dart';
@@ -103,6 +104,10 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       setState(() => _codeSent = true);
     } on AuthRequestException catch (error) {
       if (!mounted) return;
+      if (error.message == AuthRequestException.unconfirmedAccount) {
+        setState(() => _formError = l10n.resetErrorUnconfirmed);
+        return;
+      }
       setState(() => _formError = error.message);
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -162,11 +167,18 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final topInset = MediaQuery.paddingOf(context).top;
-    final headerSpace = (200 - topInset).clamp(96.0, 200.0);
+    final headerSpace = (200 - topInset - HikaruBackButton.size)
+        .clamp(48.0, 160.0)
+        .toDouble();
 
     return AuthPage(
       overlay: AuthBackground.resetOverlay,
       content: [
+        const SizedBox(height: AppSpacing.s8),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: HikaruBackButton(onPressed: _busy ? null : _handleSignIn),
+        ),
         SizedBox(height: headerSpace),
         Text(
           l10n.resetTitle,

@@ -90,6 +90,7 @@
   "loginForgotPassword": "Forgot password?",
   "loginSignIn": "SIGN IN",
   "loginSessionExpired": "Your session has ended. Sign in again to continue; your progress on this phone is kept.",
+  "loginAccountExists": "This account already exists. Sign in with your username and password. If you have not confirmed your email yet, we will take you to the verification code.",
   "loginOr": "or",
   "loginCreateAccount": "CREATE ACCOUNT",
 
@@ -125,6 +126,7 @@
   "resetCodeHint": "123456",
   "resetCodeSent": "We sent a code to your email.",
   "resetErrorCode": "Enter the code",
+  "resetErrorUnconfirmed": "Confirm your email before resetting your password. Sign in with your username and the password you chose to enter the verification code.",
   "resetRemember": "Remember your password? ",
   "resetSignIn": "Sign in",
   "resetNoAccount": "Don't have an account? ",
@@ -237,6 +239,7 @@
   "mirrorPhotoPreviewSemantics": "Your face photo preview",
   "mirrorPhotoError": "Couldn't open the camera or photos. Check permissions and try again.",
   "mirrorCameraHint": "SWIPE UP TO TAKE THE PHOTO",
+  "mirrorCameraFrame": "Center your face",
   "mirrorCameraCaptureSemantics": "Take photo",
   "mirrorCameraCloseSemantics": "Close camera",
 

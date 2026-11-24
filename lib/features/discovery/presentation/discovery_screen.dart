@@ -6,6 +6,7 @@ import '../../../core/design_system/tokens/app_colors.dart';
 import '../../../core/design_system/tokens/app_font_sizes.dart';
 import '../../../core/design_system/tokens/app_spacing.dart';
 import '../../../core/design_system/tokens/app_typography.dart';
+import '../../../core/design_system/widgets/hikaru_back_button.dart';
 import '../../../core/design_system/widgets/hikaru_button.dart';
 import '../../../core/design_system/widgets/hikaru_dividers.dart';
 import '../../../core/router/app_routes.dart';
@@ -93,6 +94,18 @@ class DiscoveryScreen extends StatelessWidget {
             bottom: false,
             child: Column(
               children: [
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.s16,
+                    AppSpacing.s8,
+                    AppSpacing.s16,
+                    0,
+                  ),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: HikaruRouteBack(fallback: AppRoutes.sanctuary),
+                  ),
+                ),
                 Expanded(
                   child: SingleChildScrollView(
                     padding: EdgeInsets.fromLTRB(

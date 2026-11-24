@@ -8,6 +8,7 @@ import '../../../core/design_system/tokens/app_colors.dart';
 import '../../../core/design_system/tokens/app_font_sizes.dart';
 import '../../../core/design_system/tokens/app_spacing.dart';
 import '../../../core/design_system/tokens/app_typography.dart';
+import '../../../core/design_system/widgets/hikaru_back_button.dart';
 import '../../../core/design_system/widgets/hikaru_face_id_button.dart';
 import '../../../core/router/app_routes.dart';
 import '../../splash/presentation/splash_controller.dart';
@@ -21,11 +22,18 @@ import 'auth_field.dart';
 import 'auth_page.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key, this.sessionExpired = false});
+  const LoginScreen({
+    super.key,
+    this.sessionExpired = false,
+    this.accountExists = false,
+  });
 
   /// Arrived here because Cognito ended the session: tells the member why
   /// and that nothing done meanwhile was lost.
   final bool sessionExpired;
+
+  /// Arrived from register because the username/email is already taken.
+  final bool accountExists;
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -42,6 +50,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   /// Shown until the first sign-in attempt.
   late bool _expiredNotice = widget.sessionExpired;
+  late bool _accountExistsNotice = widget.accountExists;
 
   @override
   void initState() {
@@ -85,6 +94,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _busy = true;
       _formError = null;
       _expiredNotice = false;
+      _accountExistsNotice = false;
     });
     try {
       final signedIn = await ref
@@ -112,6 +122,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() {
       _formError = null;
       _expiredNotice = false;
+      _accountExistsNotice = false;
       _emailError = identity.isEmpty
           ? l10n.authErrorIdentityRequired
           : identityValid
@@ -155,7 +166,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final notice =
-        _formError ?? (_expiredNotice ? l10n.loginSessionExpired : null);
+        _formError ??
+        (_accountExistsNotice
+            ? l10n.loginAccountExists
+            : (_expiredNotice ? l10n.loginSessionExpired : null));
     final offer = ref.watch(biometricLoginControllerProvider).value;
     final sensorKind = offer != null && offer.showButton ? offer.kind : null;
     final topGap = MediaQuery.sizeOf(context).height * 0.16;
@@ -163,7 +177,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return AuthPage(
       overlay: AuthBackground.loginOverlay,
       content: [
-        SizedBox(height: topGap),
+        if (context.canPop()) ...[
+          const SizedBox(height: AppSpacing.s8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: HikaruBackButton(
+              onPressed: _busy ? null : () => context.pop(),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.s24),
+        ] else
+          SizedBox(height: topGap),
         Text(
           l10n.loginTitle,
           textAlign: TextAlign.center,

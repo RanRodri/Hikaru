@@ -3,6 +3,7 @@ import 'dart:ui' show FontFeature;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/design_system/widgets/hikaru_back_button.dart';
 import '../../../core/design_system/tokens/app_colors.dart';
 import '../../../core/design_system/tokens/app_font_sizes.dart';
 import '../../../core/design_system/tokens/app_spacing.dart';
@@ -30,6 +31,7 @@ class CymaticProjection extends StatelessWidget {
     required this.onSurfaceTap,
     required this.onTogglePlayback,
     required this.onStop,
+    required this.onBack,
     this.furthestPosition,
     this.trackLength,
     this.onSeek,
@@ -49,6 +51,7 @@ class CymaticProjection extends StatelessWidget {
   final VoidCallback onSurfaceTap;
   final VoidCallback onTogglePlayback;
   final VoidCallback onStop;
+  final VoidCallback onBack;
 
   /// Furthest point already played; the bar does not go past it.
   final ValueListenable<Duration>? furthestPosition;
@@ -104,6 +107,11 @@ class CymaticProjection extends StatelessWidget {
             playbackPosition: playbackPosition,
             semanticLabel: AppLocalizations.of(context).cymaticSemantics,
           ),
+        ),
+        Positioned(
+          top: insets.top + AppSpacing.s8,
+          left: AppSpacing.s16,
+          child: HikaruBackButton(onPressed: onBack),
         ),
         Align(
           alignment: Alignment.bottomCenter,

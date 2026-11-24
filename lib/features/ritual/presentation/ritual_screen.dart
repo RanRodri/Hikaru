@@ -7,6 +7,7 @@ import '../../../core/design_system/tokens/app_colors.dart';
 import '../../../core/design_system/tokens/app_font_sizes.dart';
 import '../../../core/design_system/tokens/app_spacing.dart';
 import '../../../core/design_system/tokens/app_typography.dart';
+import '../../../core/design_system/widgets/hikaru_back_button.dart';
 import '../../../core/design_system/widgets/hikaru_dividers.dart';
 import '../../../core/design_system/widgets/hikaru_outline_button.dart';
 import '../../../core/router/app_routes.dart';
@@ -32,7 +33,7 @@ class RitualScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final padding = MediaQuery.paddingOf(context);
-    final topPadding = padding.top + 24;
+    final topPadding = padding.top + HikaruBackButton.size + AppSpacing.s16;
     final bottomPadding = padding.bottom + 8;
 
     return Scaffold(
@@ -80,6 +81,11 @@ class RitualScreen extends StatelessWidget {
                 ],
               ),
             ),
+          ),
+          Positioned(
+            top: padding.top + AppSpacing.s8,
+            left: AppSpacing.s16,
+            child: const HikaruRouteBack(fallback: AppRoutes.discovery),
           ),
           LayoutBuilder(
             builder: (context, constraints) => SingleChildScrollView(

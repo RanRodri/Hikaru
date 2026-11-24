@@ -63,9 +63,20 @@ class CrystalResonanceScreen extends ConsumerStatefulWidget {
       _CrystalResonanceScreenState();
 }
 
-class _CrystalResonanceScreenState
-    extends ConsumerState<CrystalResonanceScreen> {
+class _CrystalResonanceScreenState extends ConsumerState<CrystalResonanceScreen>
+    with WidgetsBindingObserver {
   static const Duration _phaseDuration = Duration(milliseconds: 500);
+
+  /// Playback session for the frequency. `stayAwake` holds a partial wake
+  /// lock on Android so the track survives the screen turning off. iOS keeps
+  /// playing because the category is `playback` and the app declares the
+  /// audio background mode.
+  static final AudioContext _backgroundContext = AudioContextConfig(
+    stayAwake: true,
+  ).build();
+  static final AudioContext _idleContext = AudioContextConfig(
+    stayAwake: false,
+  ).build();
 
   final AudioPlayer _player = AudioPlayer();
   final ValueNotifier<Duration> _position = ValueNotifier(Duration.zero);
@@ -106,6 +117,7 @@ class _CrystalResonanceScreenState
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     ref.read(massageVideoPreheatProvider).warm(massageVideoWarmOrder);
     _playerStateSubscription = _player.onPlayerStateChanged.listen(
       _handlePlayerStateChanged,
@@ -125,6 +137,7 @@ class _CrystalResonanceScreenState
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _simulatedEnd?.cancel();
     unawaited(_restorePortraitChrome());
     _playerStateSubscription.cancel();
@@ -348,12 +361,71 @@ class _CrystalResonanceScreenState
         _useSimulatedPlayback(token);
         return;
       }
-      await _player.play(DeviceFileSource(path));
+      // Prepare silently, then arm the wake lock, then start. Doing it in
+      // this order keeps the frequency from restarting once it is audible.
+      await _player.setSource(DeviceFileSource(path));
+      if (!mounted || token != _playbackToken) return;
+      await _keepPlayingInBackground();
+      if (!mounted || token != _playbackToken) return;
+      await _player.resume();
     } catch (error, stackTrace) {
       reportAudioFailure('Cymatic play', error, stackTrace);
       if (!mounted || token != _playbackToken) return;
       // No player here: the projection keeps the simulated rhythm.
       _useSimulatedPlayback(token);
+    }
+  }
+
+  /// Arms the session so leaving the app or locking the phone does not stop
+  /// the frequency. Android only attaches the wake lock when the context
+  /// changes on a player that already exists, so the idle context is applied
+  /// first and then replaced.
+  Future<void> _keepPlayingInBackground() async {
+    try {
+      await _player.setAudioContext(_idleContext);
+      if (!mounted || !_projecting) return;
+      await _player.setAudioContext(_backgroundContext);
+    } catch (error, stackTrace) {
+      reportAudioFailure('Cymatic background', error, stackTrace);
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    unawaited(_catchUpAfterResume());
+  }
+
+  /// The plate pauses with the UI. The player does not, so on return the
+  /// position is read again. A track that finished while away still closes
+  /// the ritual. A player the system paused is started again.
+  Future<void> _catchUpAfterResume() async {
+    if (!mounted || !_projecting || !_isPlaying) return;
+    if (_isAudioUnavailable) {
+      final total = _envelope?.duration;
+      if (total != null &&
+          total > Duration.zero &&
+          _simulatedClock.elapsed >= total) {
+        await _finishResonance(trackEnded: true);
+      }
+      return;
+    }
+    try {
+      final state = _player.state;
+      if (state == PlayerState.completed) {
+        if (!mounted || !_projecting) return;
+        await _finishResonance(trackEnded: true);
+        return;
+      }
+      if (state != PlayerState.playing) {
+        await _player.resume();
+      }
+      final position = await _player.getCurrentPosition();
+      if (!mounted || !_projecting || position == null) return;
+      _position.value = position;
+      if (position > _furthest.value) _furthest.value = position;
+    } catch (error, stackTrace) {
+      reportAudioFailure('Cymatic resume position', error, stackTrace);
     }
   }
 
@@ -539,9 +611,11 @@ class _CrystalResonanceScreenState
         onSurfaceTap: _handleSurfaceTap,
         onTogglePlayback: _handleTogglePlayback,
         onStop: () => unawaited(_finishResonance()),
+        onBack: () => unawaited(_exitProjection()),
       ),
       _ResonancePhase.completion => _ResonanceCompletion(
         crystal: _crystal,
+        onBack: _showOverview,
         onComplete: () => context.go(AppRoutes.home),
         onExplore: () => context.go(AppRoutes.fourTemples),
         onWhy: _openLibrary,
@@ -594,6 +668,7 @@ class _ProjectionStage extends StatelessWidget {
     required this.onSurfaceTap,
     required this.onTogglePlayback,
     required this.onStop,
+    required this.onBack,
   });
 
   static const Duration _crossfade = Duration(milliseconds: 1000);
@@ -609,6 +684,7 @@ class _ProjectionStage extends StatelessWidget {
   final VoidCallback onSurfaceTap;
   final VoidCallback onTogglePlayback;
   final VoidCallback onStop;
+  final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -628,6 +704,7 @@ class _ProjectionStage extends StatelessWidget {
           onSurfaceTap: onSurfaceTap,
           onTogglePlayback: onTogglePlayback,
           onStop: onStop,
+          onBack: onBack,
         ),
         if (!reduceMotion)
           TweenAnimationBuilder<double>(
@@ -1091,6 +1168,7 @@ class _CrystalIntroduction extends StatelessWidget {
 class _ResonanceCompletion extends ConsumerWidget {
   const _ResonanceCompletion({
     required this.crystal,
+    required this.onBack,
     required this.onComplete,
     required this.onExplore,
     required this.onWhy,
@@ -1099,6 +1177,7 @@ class _ResonanceCompletion extends ConsumerWidget {
   static const double _minPhotoHeight = 140;
 
   final Crystal crystal;
+  final VoidCallback onBack;
   final VoidCallback onComplete;
   final VoidCallback onExplore;
   final VoidCallback onWhy;
@@ -1120,7 +1199,18 @@ class _ResonanceCompletion extends ConsumerWidget {
           _fixedContentHeight(context, 380) + _minPhotoHeight + insets.vertical,
       child: Column(
         children: [
-          SizedBox(height: insets.top + AppSpacing.s16),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.s24,
+              insets.top + AppSpacing.s8,
+              AppSpacing.s24,
+              0,
+            ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: HikaruBackButton(onPressed: onBack),
+            ),
+          ),
           Expanded(
             child: TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: 1),

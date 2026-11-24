@@ -63,9 +63,13 @@ GoRouter appRouter(Ref ref) {
       ),
       GoRoute(
         path: AppRoutes.login,
-        builder: (context, state) => LoginScreen(
-          sessionExpired: AppRoutes.isSessionExpired(state.uri.queryParameters),
-        ),
+        builder: (context, state) {
+          final query = state.uri.queryParameters;
+          return LoginScreen(
+            sessionExpired: AppRoutes.isSessionExpired(query),
+            accountExists: AppRoutes.isAccountExists(query),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.register,

@@ -682,23 +682,12 @@ class _Session extends StatelessWidget {
             const SizedBox(height: AppSpacing.s12),
           ],
         ),
-        // Top left like every other screen. It fades with the other
-        // controls so it does not interrupt the meditation.
+        // Stays visible for the whole sitting. The other controls fade, but
+        // leaving has to stay obvious.
         Positioned(
           top: AppSpacing.s8,
           left: AppSpacing.s16,
-          child: ValueListenableBuilder<bool>(
-            valueListenable: controlsVisible,
-            builder: (context, shown, child) => IgnorePointer(
-              ignoring: !shown,
-              child: AnimatedOpacity(
-                opacity: shown ? 1 : 0,
-                duration: reduceMotion ? Duration.zero : MerkabaControls.fade,
-                child: child,
-              ),
-            ),
-            child: HikaruBackButton(onPressed: onLeave),
-          ),
+          child: HikaruBackButton(onPressed: onLeave),
         ),
       ],
     );

@@ -4,7 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/backend/cognito_session.dart';
 
-enum AuthSignUpOutcome { signedIn, confirmationRequired }
+enum AuthSignUpOutcome {
+  signedIn,
+  confirmationRequired,
+
+  /// Same username already exists and still needs the email code. Prefer this
+  /// over a hard "user already exists" so the member can finish confirming.
+  confirmationResume,
+}
 
 class PendingConfirmation {
   const PendingConfirmation({
@@ -27,6 +34,13 @@ class AuthRequestException implements Exception {
 
   /// Cognito refused because too many codes were requested in a short time.
   static const String tooManyAttempts = 'too-many-attempts';
+
+  /// Username or email is already taken and the account looks confirmed (or
+  /// the password does not match an unfinished sign-up).
+  static const String accountExists = 'account-exists';
+
+  /// Forgot-password is blocked until the email is confirmed (Cognito).
+  static const String unconfirmedAccount = 'unconfirmed-account';
 
   final String message;
 }
@@ -129,9 +143,36 @@ class AmplifyAuthGateway implements AuthGateway {
         return AuthSignUpOutcome.signedIn;
       }
       return AuthSignUpOutcome.confirmationRequired;
+    } on UsernameExistsException {
+      // Left the code screen mid-sign-up: Cognito already created the user.
+      return _resumeExistingSignUp(username: username, password: password);
+    } on AliasExistsException {
+      throw const AuthRequestException(AuthRequestException.accountExists);
     } on AuthException catch (error) {
       throw AuthRequestException(error.message);
     }
+  }
+
+  /// When the username is taken, try the password they just typed so an
+  /// unfinished (UNCONFIRMED) sign-up can continue on the code screen.
+  Future<AuthSignUpOutcome> _resumeExistingSignUp({
+    required String username,
+    required String password,
+  }) async {
+    try {
+      await signIn(username: username, password: password);
+      return AuthSignUpOutcome.signedIn;
+    } on AuthRequestException catch (error) {
+      if (error.message != 'confirmation-required') {
+        throw const AuthRequestException(AuthRequestException.accountExists);
+      }
+    }
+    try {
+      await Amplify.Auth.resendSignUpCode(username: username);
+    } on AuthException {
+      // Still open the code screen; the member can tap Resend there.
+    }
+    return AuthSignUpOutcome.confirmationResume;
   }
 
   @override
@@ -174,7 +215,20 @@ class AmplifyAuthGateway implements AuthGateway {
       if (step != AuthResetPasswordStep.confirmResetPasswordWithCode) {
         throw AuthRequestException(step.name);
       }
+    } on InvalidParameterException catch (error) {
+      // Cognito blocks ForgotPassword until the email is verified.
+      if (isUnconfirmedPasswordResetMessage(error.message)) {
+        throw const AuthRequestException(
+          AuthRequestException.unconfirmedAccount,
+        );
+      }
+      throw AuthRequestException(error.message);
     } on AuthException catch (error) {
+      if (isUnconfirmedPasswordResetMessage(error.message)) {
+        throw const AuthRequestException(
+          AuthRequestException.unconfirmedAccount,
+        );
+      }
       throw AuthRequestException(error.message);
     }
   }
@@ -231,4 +285,13 @@ bool passwordMeetsPolicy(String password) {
       RegExp('[a-z]').hasMatch(password) &&
       RegExp('[0-9]').hasMatch(password) &&
       RegExp(r'[^A-Za-z0-9]').hasMatch(password);
+}
+
+/// Cognito messages when ForgotPassword is called on an UNCONFIRMED user.
+bool isUnconfirmedPasswordResetMessage(String message) {
+  final lower = message.toLowerCase();
+  return lower.contains('no registered/verified') ||
+      lower.contains('cannot be reset in the current state') ||
+      lower.contains('user is not confirmed') ||
+      lower.contains('not confirmed');
 }

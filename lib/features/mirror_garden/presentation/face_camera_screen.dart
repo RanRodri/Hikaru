@@ -8,10 +8,13 @@ import '../../../core/design_system/tokens/app_colors.dart';
 import '../../../core/design_system/tokens/app_font_sizes.dart';
 import '../../../core/design_system/tokens/app_spacing.dart';
 import '../../../core/design_system/tokens/app_typography.dart';
+import '../../../core/keyboard/dismiss_keyboard.dart';
 import '../../../l10n/app_localizations.dart';
+import 'face_frame.dart';
 
-/// In-app face camera. Opens on the front lens and captures with a swipe up
-/// or the shutter.
+/// In-app face camera. Opens on the front lens. A face oval marks the circle
+/// that the photo keeps, and the shutter takes the picture. A swipe up still
+/// captures, without moving the controls.
 class FaceCameraScreen extends StatefulWidget {
   const FaceCameraScreen({super.key});
 
@@ -25,7 +28,7 @@ class _FaceCameraScreenState extends State<FaceCameraScreen>
   var _opening = false;
   var _busy = false;
   var _failed = false;
-  var _pull = 0.0;
+  var _drag = 0.0;
 
   @override
   void initState() {
@@ -38,6 +41,7 @@ class _FaceCameraScreenState extends State<FaceCameraScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _controller?.dispose();
+    dismissKeyboard();
     super.dispose();
   }
 
@@ -97,6 +101,11 @@ class _FaceCameraScreenState extends State<FaceCameraScreen>
     }
   }
 
+  void _close([Uint8List? result]) {
+    dismissKeyboard();
+    Navigator.of(context).pop(result);
+  }
+
   Future<void> _capture() async {
     final controller = _controller;
     if (controller == null || !controller.value.isInitialized || _busy) return;
@@ -110,7 +119,7 @@ class _FaceCameraScreenState extends State<FaceCameraScreen>
         bytes = await _mirrorBytes(bytes);
       }
       if (!mounted) return;
-      Navigator.of(context).pop(bytes);
+      _close(bytes);
     } catch (_) {
       if (!mounted) return;
       setState(() => _busy = false);
@@ -118,12 +127,12 @@ class _FaceCameraScreenState extends State<FaceCameraScreen>
   }
 
   void _handleDragUpdate(DragUpdateDetails details) {
-    setState(() => _pull = (_pull - details.delta.dy).clamp(0, 96));
+    _drag = (_drag - details.delta.dy).clamp(0, 160);
   }
 
   void _handleDragEnd(DragEndDetails details) {
-    final take = _pull > 56 || (details.primaryVelocity ?? 0) < -650;
-    setState(() => _pull = 0);
+    final take = _drag > 72 || (details.primaryVelocity ?? 0) < -650;
+    _drag = 0;
     if (take) _capture();
   }
 
@@ -141,18 +150,25 @@ class _FaceCameraScreenState extends State<FaceCameraScreen>
             GestureDetector(
               onVerticalDragUpdate: _handleDragUpdate,
               onVerticalDragEnd: _handleDragEnd,
-              onVerticalDragCancel: () => setState(() => _pull = 0),
+              onVerticalDragCancel: () => _drag = 0,
               child: _CameraPreview(controller: controller),
             )
           else if (_failed)
             _CameraMessage(
               message: l10n.mirrorPhotoError,
               closeLabel: l10n.mirrorCameraCloseSemantics,
-              onClose: () => Navigator.of(context).pop(),
+              onClose: _close,
             )
           else
             const Center(
               child: CircularProgressIndicator(color: AppColors.champagneGold),
+            ),
+          if (controller != null && controller.value.isInitialized)
+            IgnorePointer(
+              child: FaceFrameGuide(
+                cameraAspectRatio: controller.value.aspectRatio,
+                label: l10n.mirrorCameraFrame,
+              ),
             ),
           if (controller != null && controller.value.isInitialized)
             SafeArea(
@@ -163,32 +179,16 @@ class _FaceCameraScreenState extends State<FaceCameraScreen>
                     Align(
                       alignment: Alignment.centerLeft,
                       child: IconButton(
-                        onPressed: _busy
-                            ? null
-                            : () => Navigator.of(context).pop(),
+                        onPressed: _busy ? null : _close,
                         tooltip: l10n.mirrorCameraCloseSemantics,
                         icon: const Icon(Icons.close, color: AppColors.white),
                       ),
                     ),
                     const Spacer(),
-                    Text(
-                      l10n.mirrorCameraHint,
-                      textAlign: TextAlign.center,
-                      style: AppTypography.subheadline.copyWith(
-                        color: AppColors.champagneGold,
-                        fontSize: AppFontSizes.s11,
-                        fontWeight: FontWeight.w500,
-                        letterSpacing: 1.4,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.s16),
-                    Transform.translate(
-                      offset: Offset(0, -_pull),
-                      child: _Shutter(
-                        busy: _busy,
-                        label: l10n.mirrorCameraCaptureSemantics,
-                        onPressed: _capture,
-                      ),
+                    _Shutter(
+                      busy: _busy,
+                      label: l10n.mirrorCameraCaptureSemantics,
+                      onPressed: _capture,
                     ),
                   ],
                 ),
@@ -207,22 +207,28 @@ class _CameraPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-    var scale = size.aspectRatio * controller.value.aspectRatio;
-    if (scale < 1) scale = 1 / scale;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final screen = Size(constraints.maxWidth, constraints.maxHeight);
+        final scale = cameraPreviewCoverScale(
+          screen,
+          controller.value.aspectRatio,
+        );
 
-    Widget preview = Transform.scale(
-      scale: scale,
-      child: Center(child: CameraPreview(controller)),
+        Widget preview = Transform.scale(
+          scale: scale,
+          child: Center(child: CameraPreview(controller)),
+        );
+        if (controller.description.lensDirection == CameraLensDirection.front) {
+          preview = Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.diagonal3Values(-1, 1, 1),
+            child: preview,
+          );
+        }
+        return preview;
+      },
     );
-    if (controller.description.lensDirection == CameraLensDirection.front) {
-      preview = Transform(
-        alignment: Alignment.center,
-        transform: Matrix4.diagonal3Values(-1, 1, 1),
-        child: preview,
-      );
-    }
-    return preview;
   }
 }
 

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/design_system/tokens/app_colors.dart';
+import '../../../core/keyboard/dismiss_keyboard.dart';
 import '../../../core/design_system/tokens/app_font_sizes.dart';
 import '../../../core/design_system/tokens/app_spacing.dart';
 import '../../../core/design_system/tokens/app_typography.dart';
@@ -146,6 +147,7 @@ class _ConfirmSignUpScreenState extends ConsumerState<ConfirmSignUpScreen> {
       if (!mounted) return;
       final route = await routeForOpenSession(ref);
       if (!mounted) return;
+      dismissKeyboard();
       context.go(route);
     } on AuthRequestException catch (error) {
       if (!mounted) return;

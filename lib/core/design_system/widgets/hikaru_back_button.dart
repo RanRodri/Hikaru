@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../tokens/app_colors.dart';
@@ -47,6 +48,37 @@ class HikaruBackButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Back control for a screen that was opened on top of another.
+///
+/// Hidden when this route is the root and [fallback] is not set, so entry
+/// screens (login after a session, the first reveal) do not show a control
+/// that has nowhere to go.
+class HikaruRouteBack extends StatelessWidget {
+  const HikaruRouteBack({super.key, this.fallback, this.enabled = true});
+
+  /// Route used only when nothing is underneath this screen.
+  final String? fallback;
+
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!context.canPop() && fallback == null) return const SizedBox.shrink();
+    return HikaruBackButton(
+      onPressed: enabled
+          ? () {
+              if (context.canPop()) {
+                context.pop();
+                return;
+              }
+              final route = fallback;
+              if (route != null) context.go(route);
+            }
+          : null,
     );
   }
 }
