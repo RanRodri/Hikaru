@@ -1867,6 +1867,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get merkabaScene5Purpose => 'Integration and gratitude';
 
   @override
+  String get merkabaMudra1Name => 'Gyan Mudra';
+
+  @override
+  String get merkabaMudra2Name => 'Vayu Mudra';
+
+  @override
+  String get merkabaMudra3Name => 'Lotus Mudra';
+
+  @override
+  String get merkabaMudra4Name => 'Akash Mudra';
+
+  @override
+  String get merkabaMudra5Name => 'Anjali';
+
+  @override
   String get massageTutorialTemple => 'THE CRYSTAL TUTORIAL';
 
   @override

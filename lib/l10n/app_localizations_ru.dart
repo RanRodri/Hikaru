@@ -1886,6 +1886,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get merkabaScene5Purpose => 'Интеграция и благодарность';
 
   @override
+  String get merkabaMudra1Name => 'Гьян-мудра';
+
+  @override
+  String get merkabaMudra2Name => 'Вайю-мудра';
+
+  @override
+  String get merkabaMudra3Name => 'Мудра лотоса';
+
+  @override
+  String get merkabaMudra4Name => 'Акаш-мудра';
+
+  @override
+  String get merkabaMudra5Name => 'Анджали';
+
+  @override
   String get massageTutorialTemple => 'УРОК О КРИСТАЛЛЕ';
 
   @override

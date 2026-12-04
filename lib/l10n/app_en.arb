@@ -710,6 +710,26 @@
   "merkabaScene4Purpose": "Spaciousness and consciousness",
   "merkabaScene5Title": "The Heart Blossoms",
   "merkabaScene5Purpose": "Integration and gratitude",
+  "merkabaMudra1Name": "Gyan Mudra",
+  "@merkabaMudra1Name": {
+    "description": "Mudra shown from 0:00 to 0:40. Same name as in libraryMerkabaScene1."
+  },
+  "merkabaMudra2Name": "Vayu Mudra",
+  "@merkabaMudra2Name": {
+    "description": "Mudra shown from 0:40 to 1:30. Same name as in libraryMerkabaScene2."
+  },
+  "merkabaMudra3Name": "Lotus Mudra",
+  "@merkabaMudra3Name": {
+    "description": "Mudra shown from 1:30 to 3:40. Same name as in libraryMerkabaScene3."
+  },
+  "merkabaMudra4Name": "Akash Mudra",
+  "@merkabaMudra4Name": {
+    "description": "Mudra shown from 3:40 to 4:30. Same name as in libraryMerkabaScene4."
+  },
+  "merkabaMudra5Name": "Anjali",
+  "@merkabaMudra5Name": {
+    "description": "Mudra shown from 4:30 to 5:00. Same name as in libraryMerkabaScene5."
+  },
 
   "massageTutorialTemple": "THE CRYSTAL TUTORIAL",
   "massageTutorialSubtitle": "HIKARU LIFT RITUAL · TUTORIAL",

@@ -7,9 +7,26 @@ import '../domain/library_article.dart';
 import '../domain/library_collection.dart';
 import '../domain/library_topic_content.dart';
 import 'library_detail_screen.dart';
+import 'library_merkaba_guide.dart';
 import 'library_topic_screen.dart';
 
 final Map<String, Future<LibraryTopicContent>> _topicCache = {};
+
+/// Attaches the guide's how-to steps to the Merkaba infographic cards.
+///
+/// The steps live with the guide copy (one list per language). They are
+/// empty until that text exists, so the English page stays as published.
+LibraryTopicContent _withMudraSteps(
+  LibraryTopicContent content,
+  Locale locale,
+) {
+  if (content.id != libraryMerkabaId) return content;
+  final steps = <String, List<String>>{
+    for (final mudra in merkabaMudraGuideFor(locale.languageCode))
+      if (mudra.steps.isNotEmpty) mudra.fileName: mudra.steps,
+  };
+  return content.withAssetSteps(steps);
+}
 
 /// Loads and parses the topic's content JSON, once per id and language.
 ///
@@ -74,7 +91,9 @@ class LibraryTopicPage extends StatelessWidget {
       future: loadLibraryTopic(topicId, languageCode: locale.languageCode),
       builder: (context, snapshot) {
         final content = snapshot.data;
-        if (content != null) return LibraryTopicScreen(content: content);
+        if (content != null) {
+          return LibraryTopicScreen(content: _withMudraSteps(content, locale));
+        }
         if (snapshot.hasError) {
           final article = libraryArticleFor(topicId);
           if (article != null) return LibraryDetailScreen(article: article);
