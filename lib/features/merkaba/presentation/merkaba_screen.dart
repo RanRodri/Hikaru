@@ -26,6 +26,8 @@ import '../../journey/presentation/ritual_celebration_dialog.dart';
 import '../../journey/presentation/ritual_cycle_routes.dart';
 import '../../massage/application/massage_video_preheat.dart';
 import '../../massage/domain/massage_ritual.dart';
+import '../../sanctuary/application/sanctuary_time_tracker.dart';
+import '../../sanctuary/domain/sanctuary_clock.dart';
 import '../data/merkaba_progress_repository.dart';
 import '../data/merkaba_video_source.dart';
 import '../domain/merkaba_session.dart';
@@ -81,6 +83,7 @@ class _MerkabaMeditationScreenState
   static const Duration _maxTickStep = Duration(seconds: 1);
 
   late final Ticker _ticker;
+  late final SanctuaryTimeTracker _sanctuaryTime;
   late final MerkabaProgressRepository _progress;
   MerkabaVideoPlayback? _video;
   final MerkabaSoundscape _sound = MerkabaSoundscape();
@@ -138,6 +141,8 @@ class _MerkabaMeditationScreenState
     _finished = frame.isFinished;
     _sittingLength = merkabaDuration;
 
+    _sanctuaryTime = ref.read(sanctuaryTimeTrackerProvider);
+    _playing.addListener(_reportSanctuaryPlay);
     _ticker = createTicker(_handleTick);
     WidgetsBinding.instance.addObserver(this);
     ref.read(massageVideoPreheatProvider).warm(massageVideoWarmOrder);
@@ -226,6 +231,8 @@ class _MerkabaMeditationScreenState
     unawaited(_saveSession(completed: false));
     _ticker.dispose();
     unawaited(_sound.dispose());
+    _playing.removeListener(_reportSanctuaryPlay);
+    _sanctuaryTime.setPlaying(SanctuaryStop.merkaba, false);
     _video?.playbackPosition.removeListener(_handlePlaybackMoved);
     _video?.dispose();
     unawaited(_releaseScreen());
@@ -315,6 +322,10 @@ class _MerkabaMeditationScreenState
       _holdMudraOnClock = false;
     }
     _setMudraScene(shown);
+  }
+
+  void _reportSanctuaryPlay() {
+    _sanctuaryTime.setPlaying(SanctuaryStop.merkaba, _playing.value);
   }
 
   void _cuePhase(BreathPhase phase, {Duration into = Duration.zero}) {
