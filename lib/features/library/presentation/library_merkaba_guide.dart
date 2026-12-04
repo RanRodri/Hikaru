@@ -12,6 +12,7 @@ import '../../../core/design_system/tokens/app_typography.dart';
 import '../../../core/design_system/widgets/hikaru_navigation_bar.dart';
 import '../../../core/design_system/widgets/hikaru_scroll_page.dart';
 import '../../../core/router/app_routes.dart';
+import '../../merkaba/domain/merkaba_mudra_steps.dart';
 import 'library_screen.dart';
 
 const String _guideArt = 'assets/images/merkaba_guide';
@@ -25,6 +26,9 @@ class LibraryMerkabaGuide extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final copy = _MerkabaGuideCopy.of(context);
+    final mudras = merkabaMudraGuideFor(
+      Localizations.localeOf(context).languageCode,
+    );
 
     return HikaruScrollPage(
       active: HikaruDestination.library,
@@ -146,38 +150,47 @@ class LibraryMerkabaGuide extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.s10),
         _Panel(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Column(
             children: [
-              Expanded(
-                flex: 3,
-                child: Column(
-                  children: [
-                    Text(
-                      copy.mudrasTitle,
-                      textAlign: TextAlign.center,
-                      style: _section,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: Column(
+                      children: [
+                        Text(
+                          copy.mudrasTitle,
+                          textAlign: TextAlign.center,
+                          style: _section,
+                        ),
+                        const SizedBox(height: AppSpacing.s8),
+                        _MudraRow(mudras: mudras),
+                      ],
                     ),
-                    const SizedBox(height: AppSpacing.s8),
-                    _MudraRow(mudras: copy.mudras),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.s8),
-              Expanded(
-                flex: 2,
-                child: Column(
-                  children: [
-                    Text(
-                      copy.breathTitle,
-                      textAlign: TextAlign.center,
-                      style: _section,
+                  ),
+                  const SizedBox(width: AppSpacing.s8),
+                  Expanded(
+                    flex: 2,
+                    child: Column(
+                      children: [
+                        Text(
+                          copy.breathTitle,
+                          textAlign: TextAlign.center,
+                          style: _section,
+                        ),
+                        const SizedBox(height: AppSpacing.s4),
+                        _BreathRing(phases: copy.breath),
+                      ],
                     ),
-                    const SizedBox(height: AppSpacing.s4),
-                    _BreathRing(phases: copy.breath),
-                  ],
-                ),
+                  ),
+                ],
               ),
+              if (mudras.any((mudra) => mudra.steps.isNotEmpty)) ...[
+                const SizedBox(height: AppSpacing.s12),
+                for (final mudra in mudras)
+                  if (mudra.steps.isNotEmpty) _MudraSteps(mudra: mudra),
+              ],
             ],
           ),
         ),
@@ -466,7 +479,7 @@ class _PracticeStep extends StatelessWidget {
 class _MudraRow extends StatelessWidget {
   const _MudraRow({required this.mudras});
 
-  final List<_MudraCopy> mudras;
+  final List<MerkabaMudraGuide> mudras;
 
   @override
   Widget build(BuildContext context) {
@@ -495,7 +508,7 @@ class _MudraRow extends StatelessWidget {
                         child: ClipOval(
                           child: Image.asset(
                             mudra.asset,
-                            fit: BoxFit.cover,
+                            fit: BoxFit.contain,
                             excludeFromSemantics: true,
                           ),
                         ),
@@ -709,12 +722,164 @@ class _ElementCopy {
   final String body;
 }
 
-class _MudraCopy {
-  const _MudraCopy(this.asset, this.name, this.meaning);
+/// One mudra in the library guide.
+///
+/// Names and meanings are the copy already written for this guide. [steps]
+/// is the official how-to, copied as supplied.
+class MerkabaMudraGuide {
+  const MerkabaMudraGuide(
+    this.asset,
+    this.name,
+    this.meaning, {
+    this.steps = const [],
+  });
 
   final String asset;
   final String name;
   final String meaning;
+  final List<String> steps;
+
+  String get fileName {
+    final slash = asset.lastIndexOf('/');
+    if (slash < 0) return asset;
+    return asset.substring(slash + 1);
+  }
+}
+
+/// The five mudras of the library guide, in its existing order and wording.
+List<MerkabaMudraGuide> merkabaMudraGuideFor(String languageCode) =>
+    switch (languageCode) {
+      'es' => _esMudras,
+      'ru' => _ruMudras,
+      _ => _enMudras,
+    };
+
+const String _mudraArt = 'assets/images/library/merkaba';
+
+const List<MerkabaMudraGuide> _enMudras = [
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_gyan.webp',
+    'GYAN',
+    'Wisdom',
+    steps: [gyanHowToEn],
+  ),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_apana.webp',
+    'APANA',
+    'Release',
+    steps: [apanaHowToEn],
+  ),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_prana.webp',
+    'PRANA',
+    'Vitality',
+    steps: [pranaHowToEn],
+  ),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_dhyana.webp',
+    'DHYANA',
+    'Meditation',
+    steps: [dhyanaHowToEn],
+  ),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_anjali.webp',
+    'ANJALI',
+    'Connection',
+    steps: [anjaliHowToEn],
+  ),
+];
+
+const List<MerkabaMudraGuide> _esMudras = [
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_gyan.webp',
+    'GYAN',
+    'Sabiduría',
+    steps: [gyanHowToEs],
+  ),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_apana.webp',
+    'APANA',
+    'Liberación',
+    steps: [apanaHowToEs],
+  ),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_prana.webp',
+    'PRANA',
+    'Vitalidad',
+    steps: [pranaHowToEs],
+  ),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_dhyana.webp',
+    'DHYANA',
+    'Meditación',
+    steps: [dhyanaHowToEs],
+  ),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_anjali.webp',
+    'ANJALI',
+    'Conexión',
+    steps: [anjaliHowToEs],
+  ),
+];
+
+const List<MerkabaMudraGuide> _ruMudras = [
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_gyan.webp',
+    'ГЬЯН',
+    'Мудрость',
+    steps: [gyanHowToRu],
+  ),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_apana.webp',
+    'АПАНА',
+    'Освобождение',
+    steps: [apanaHowToRu],
+  ),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_prana.webp',
+    'ПРАНА',
+    'Жизненная сила',
+    steps: [pranaHowToRu],
+  ),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_dhyana.webp',
+    'ДХЬЯНА',
+    'Медитация',
+    steps: [dhyanaHowToRu],
+  ),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_anjali.webp',
+    'АНДЖАЛИ',
+    'Связь',
+    steps: [anjaliHowToRu],
+  ),
+];
+
+/// Numbered how-to for one mudra. Drawn only when [MerkabaMudraGuide.steps]
+/// has copy. Uses the same gold step marks as the practice list.
+class _MudraSteps extends StatelessWidget {
+  const _MudraSteps({required this.mudra});
+
+  final MerkabaMudraGuide mudra;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.s8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(mudra.name, style: _section),
+          const SizedBox(height: AppSpacing.s6),
+          for (final (index, step) in mudra.steps.indexed) ...[
+            _PracticeStep(number: index + 1, label: step),
+            if (index != mudra.steps.length - 1)
+              const SizedBox(height: AppSpacing.s6),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 class _BreathCopy {
@@ -744,7 +909,6 @@ class _MerkabaGuideCopy {
     required this.practiceTitle,
     required this.practice,
     required this.mudrasTitle,
-    required this.mudras,
     required this.breathTitle,
     required this.breath,
     required this.guidedTitle,
@@ -771,7 +935,6 @@ class _MerkabaGuideCopy {
   final String practiceTitle;
   final List<String> practice;
   final String mudrasTitle;
-  final List<_MudraCopy> mudras;
   final String breathTitle;
   final List<_BreathCopy> breath;
   final String guidedTitle;
@@ -850,13 +1013,6 @@ const _MerkabaGuideCopy _en = _MerkabaGuideCopy(
     'Set your intention',
   ],
   mudrasTitle: 'THE FIVE MUDRAS',
-  mudras: [
-    _MudraCopy('$_guideArt/gyan.jpg', 'GYAN', 'Wisdom'),
-    _MudraCopy('$_guideArt/apana.jpg', 'APANA', 'Release'),
-    _MudraCopy('$_guideArt/prana.jpg', 'PRANA', 'Vitality'),
-    _MudraCopy('$_guideArt/dhyana.jpg', 'DHYANA', 'Meditation'),
-    _MudraCopy('$_guideArt/anjali.jpg', 'ANJALI', 'Connection'),
-  ],
   breathTitle: 'BREATHING 4 - 4 - 6',
   breath: [
     _BreathCopy('4', 'INHALE'),
@@ -930,13 +1086,6 @@ const _MerkabaGuideCopy _es = _MerkabaGuideCopy(
     'Define tu intención',
   ],
   mudrasTitle: 'LOS CINCO MUDRAS',
-  mudras: [
-    _MudraCopy('$_guideArt/gyan.jpg', 'GYAN', 'Sabiduría'),
-    _MudraCopy('$_guideArt/apana.jpg', 'APANA', 'Liberación'),
-    _MudraCopy('$_guideArt/prana.jpg', 'PRANA', 'Vitalidad'),
-    _MudraCopy('$_guideArt/dhyana.jpg', 'DHYANA', 'Meditación'),
-    _MudraCopy('$_guideArt/anjali.jpg', 'ANJALI', 'Conexión'),
-  ],
   breathTitle: 'RESPIRACIÓN 4 - 4 - 6',
   breath: [
     _BreathCopy('4', 'INHALA'),
@@ -1010,13 +1159,6 @@ const _MerkabaGuideCopy _ru = _MerkabaGuideCopy(
     'Задайте своё намерение',
   ],
   mudrasTitle: 'ПЯТЬ МУДР',
-  mudras: [
-    _MudraCopy('$_guideArt/gyan.jpg', 'ГЬЯН', 'Мудрость'),
-    _MudraCopy('$_guideArt/apana.jpg', 'АПАНА', 'Освобождение'),
-    _MudraCopy('$_guideArt/prana.jpg', 'ПРАНА', 'Жизненная сила'),
-    _MudraCopy('$_guideArt/dhyana.jpg', 'ДХЬЯНА', 'Медитация'),
-    _MudraCopy('$_guideArt/anjali.jpg', 'АНДЖАЛИ', 'Связь'),
-  ],
   breathTitle: 'ДЫХАНИЕ 4 - 4 - 6',
   breath: [
     _BreathCopy('4', 'ВДОХ'),

@@ -2,6 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hikaru/features/crystals/domain/crystal.dart';
 import 'package:hikaru/features/library/domain/library_article.dart';
 import 'package:hikaru/features/library/domain/library_collection.dart';
+import 'package:hikaru/features/library/domain/library_topic_content.dart';
+import 'package:hikaru/features/library/presentation/library_merkaba_guide.dart';
+import 'package:hikaru/features/merkaba/domain/merkaba_mudra_steps.dart';
 
 void main() {
   test('library topics reuse source copy and omit empty sections', () {
@@ -90,6 +93,91 @@ void main() {
       rituals.blocks.single.body,
       contains('528 Hz, Maestro Jorge Alfano'),
     );
+  });
+
+  test('library mudra how-to steps are not invented', () {
+    const names = {
+      'en': ['GYAN', 'APANA', 'PRANA', 'DHYANA', 'ANJALI'],
+      'es': ['GYAN', 'APANA', 'PRANA', 'DHYANA', 'ANJALI'],
+      'ru': ['ГЬЯН', 'АПАНА', 'ПРАНА', 'ДХЬЯНА', 'АНДЖАЛИ'],
+    };
+    const meanings = {
+      'en': ['Wisdom', 'Release', 'Vitality', 'Meditation', 'Connection'],
+      'es': ['Sabiduría', 'Liberación', 'Vitalidad', 'Meditación', 'Conexión'],
+      'ru': [
+        'Мудрость',
+        'Освобождение',
+        'Жизненная сила',
+        'Медитация',
+        'Связь',
+      ],
+    };
+    for (final code in names.keys) {
+      final mudras = merkabaMudraGuideFor(code);
+      expect(mudras.map((mudra) => mudra.name), names[code], reason: code);
+      expect(
+        mudras.map((mudra) => mudra.meaning),
+        meanings[code],
+        reason: code,
+      );
+      expect(mudras.map((mudra) => mudra.steps.single), switch (code) {
+        'es' => [
+          gyanHowToEs,
+          apanaHowToEs,
+          pranaHowToEs,
+          dhyanaHowToEs,
+          anjaliHowToEs,
+        ],
+        'ru' => [
+          gyanHowToRu,
+          apanaHowToRu,
+          pranaHowToRu,
+          dhyanaHowToRu,
+          anjaliHowToRu,
+        ],
+        _ => [
+          gyanHowToEn,
+          apanaHowToEn,
+          pranaHowToEn,
+          dhyanaHowToEn,
+          anjaliHowToEn,
+        ],
+      }, reason: code);
+      expect(
+        mudras.every((mudra) => mudra.asset.endsWith('.webp')),
+        isTrue,
+        reason: code,
+      );
+    }
+  });
+
+  test('mudra steps attach to a matching card and nowhere else', () {
+    const source = LibraryTopicSource(content: 'merkaba', images: 'merkaba');
+    final content = LibraryTopicContent(
+      id: libraryMerkabaId,
+      source: source,
+      title: 'THE MERKABA',
+      sections: const [
+        LibraryCards(LibraryCardsLayout.hscroll, [
+          LibraryItem(label: 'GYAN', desc: 'Wisdom', asset: 'mudra_gyan.webp'),
+          LibraryItem(
+            label: 'APANA',
+            desc: 'Release',
+            asset: 'mudra_apana.webp',
+          ),
+        ]),
+      ],
+    );
+
+    expect(content.withAssetSteps(const {}), same(content));
+
+    final updated = content.withAssetSteps(const {
+      'mudra_gyan.webp': ['step one'],
+    });
+    final cards = updated.sections.single as LibraryCards;
+    expect(cards.items.first.bullets, ['step one']);
+    expect(cards.items.last.bullets, isEmpty);
+    expect(cards.items.last.desc, 'Release');
   });
 
   test('next library collection skips an unknown id', () {

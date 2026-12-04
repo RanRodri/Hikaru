@@ -5,9 +5,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hikaru/features/merkaba/data/merkaba_progress_repository.dart';
+import 'package:hikaru/features/merkaba/domain/merkaba_mudra_steps.dart';
 import 'package:hikaru/features/merkaba/domain/merkaba_session.dart';
 import 'package:hikaru/features/merkaba/presentation/merkaba_painter.dart';
+import 'package:hikaru/features/merkaba/data/merkaba_video_source.dart';
+import 'package:hikaru/features/merkaba/presentation/merkaba_sanctuary.dart';
 import 'package:hikaru/features/merkaba/presentation/merkaba_screen.dart';
+import 'package:hikaru/features/merkaba/presentation/merkaba_texts.dart';
 import 'package:hikaru/features/merkaba/presentation/merkaba_video.dart';
 import 'package:hikaru/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,6 +19,35 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 /// Video that never loads, so the screen shows the painted fallback.
+/// Video that reports a picture position without decoding a file.
+class _PositionedVideo extends MerkabaVideoPlayback {
+  @override
+  MerkabaVideoStatus get status => MerkabaVideoStatus.ready;
+
+  @override
+  void load() {}
+
+  @override
+  Future<void> play(Duration clock) async {}
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> seek(Duration clock) async {
+    playbackPosition.show(clock);
+  }
+
+  @override
+  Future<void> sync(Duration clock) async {}
+
+  @override
+  Future<void> keepForNextTime() async {}
+
+  @override
+  Widget buildView() => const SizedBox.shrink();
+}
+
 class _FailedVideo extends MerkabaVideoPlayback {
   @override
   MerkabaVideoStatus get status => MerkabaVideoStatus.failed;
@@ -34,11 +67,15 @@ class _FailedVideo extends MerkabaVideoPlayback {
   Widget buildView() => const SizedBox.shrink();
 }
 
-Widget _app(Widget screen, {MerkabaProgressRepository? progress}) {
+Widget _app(
+  Widget screen, {
+  MerkabaProgressRepository? progress,
+  MerkabaVideoPlayback Function(MerkabaVideoSource source)? playback,
+}) {
   return ProviderScope(
     overrides: [
       merkabaVideoPlaybackFactoryProvider.overrideWithValue(
-        (_) => _FailedVideo(),
+        playback ?? (_) => _FailedVideo(),
       ),
       if (progress != null)
         merkabaProgressRepositoryProvider.overrideWithValue(progress),
@@ -79,6 +116,28 @@ void main() {
     expect(merkabaFrameAt(const Duration(seconds: 11)).breathLevel, 0.5);
   });
 
+  test('session how-to is the supplied text for the five mudras', () {
+    expect(merkabaScenes.map((scene) => scene.mudra), [
+      'Gyan Mudra',
+      'Vayu Mudra',
+      'Lotus Mudra',
+      'Akash Mudra',
+      'Anjali',
+    ]);
+    expect(
+      merkabaSessionMudraSteps('en', merkabaScenes[2]).single,
+      lotusHowToEn,
+    );
+    expect(
+      merkabaSessionMudraSteps('es', merkabaScenes[1]).single,
+      vayuHowToEs,
+    );
+    expect(
+      merkabaSessionMudraSteps('ru', merkabaScenes[3]).single,
+      akashHowToRu,
+    );
+  });
+
   test('mudras change at the brief timestamps', () {
     String mudraAt(int seconds) =>
         merkabaFrameAt(Duration(seconds: seconds)).scene.mudra;
@@ -112,7 +171,8 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Lotus'), findsOneWidget);
+    expect(find.text('Lotus Mudra'), findsOneWidget);
+    expect(find.text(lotusHowToEn), findsOneWidget);
     expect(find.text('Inhale'), findsOneWidget);
     expect(find.text('11 / 21'), findsOneWidget);
     expect(find.text('02:26'), findsOneWidget);
@@ -165,5 +225,70 @@ void main() {
     final history = await repository.history();
     expect(history, hasLength(1));
     expect(history.first.completedCycles, 11);
+  });
+
+  testWidgets('the mudra follows the video picture, not the session clock', (
+    tester,
+  ) async {
+    final video = _PositionedVideo();
+    await tester.pumpWidget(
+      _app(
+        const MerkabaMeditationScreen(initialElapsed: Duration(seconds: 100)),
+        playback: (_) => video,
+      ),
+    );
+    await tester.pump();
+
+    // No picture yet: the clock (1:40, Lotus) still names the mudra.
+    expect(find.text('Lotus Mudra'), findsOneWidget);
+    expect(find.text('03:20'), findsOneWidget);
+
+    video.playbackPosition.show(Duration.zero);
+    await tester.pump();
+
+    expect(find.text('Gyan Mudra'), findsOneWidget);
+    expect(find.text('Lotus Mudra'), findsNothing);
+    // The breath clock did not move with the picture.
+    expect(find.text('03:20'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('mudra title uses the name already written for the locale', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ru'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: MerkabaMudraTitle(
+          sceneIndex: ValueNotifier(2),
+          reduceMotion: true,
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Мудра лотоса'), findsOneWidget);
+  });
+
+  test('mudra titles repeat the names already in the scene copy', () async {
+    for (final code in ['en', 'es', 'ru']) {
+      final l10n = await AppLocalizations.delegate.load(Locale(code));
+      final scenes = [
+        l10n.libraryMerkabaScene1,
+        l10n.libraryMerkabaScene2,
+        l10n.libraryMerkabaScene3,
+        l10n.libraryMerkabaScene4,
+        l10n.libraryMerkabaScene5,
+      ];
+      for (final (index, scene) in merkabaScenes.indexed) {
+        expect(
+          scenes[index],
+          contains(l10n.merkabaMudraName(scene)),
+          reason: code,
+        );
+      }
+    }
   });
 }

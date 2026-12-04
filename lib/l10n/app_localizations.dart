@@ -3040,6 +3040,36 @@ abstract class AppLocalizations {
   /// **'Integration and gratitude'**
   String get merkabaScene5Purpose;
 
+  /// Mudra shown from 0:00 to 0:40. Same name as in libraryMerkabaScene1.
+  ///
+  /// In en, this message translates to:
+  /// **'Gyan Mudra'**
+  String get merkabaMudra1Name;
+
+  /// Mudra shown from 0:40 to 1:30. Same name as in libraryMerkabaScene2.
+  ///
+  /// In en, this message translates to:
+  /// **'Vayu Mudra'**
+  String get merkabaMudra2Name;
+
+  /// Mudra shown from 1:30 to 3:40. Same name as in libraryMerkabaScene3.
+  ///
+  /// In en, this message translates to:
+  /// **'Lotus Mudra'**
+  String get merkabaMudra3Name;
+
+  /// Mudra shown from 3:40 to 4:30. Same name as in libraryMerkabaScene4.
+  ///
+  /// In en, this message translates to:
+  /// **'Akash Mudra'**
+  String get merkabaMudra4Name;
+
+  /// Mudra shown from 4:30 to 5:00. Same name as in libraryMerkabaScene5.
+  ///
+  /// In en, this message translates to:
+  /// **'Anjali'**
+  String get merkabaMudra5Name;
+
   /// No description provided for @massageTutorialTemple.
   ///
   /// In en, this message translates to:

@@ -23,6 +23,7 @@ import 'package:hikaru/features/massage/presentation/massage_screen.dart';
 import 'package:hikaru/features/merkaba/presentation/merkaba_screen.dart';
 
 import 'support/fake_video_player.dart';
+
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:hikaru/l10n/app_localizations.dart';
@@ -135,7 +136,7 @@ void main() {
     await tester.pumpAndSettle();
     // The session starts on the first mudra, breathing in, with the full
     // five minutes left.
-    expect(find.text('Gyan'), findsOneWidget);
+    expect(find.text('Gyan Mudra'), findsOneWidget);
     expect(find.text('Inhale'), findsOneWidget);
     expect(find.text('0 / 21'), findsOneWidget);
     expect(find.text('05:00'), findsOneWidget);

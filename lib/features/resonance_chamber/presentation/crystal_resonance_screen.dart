@@ -22,6 +22,8 @@ import '../../../core/design_system/widgets/hikaru_pill_button.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../crystals/application/selected_crystal_controller.dart';
+import '../../sanctuary/application/sanctuary_time_tracker.dart';
+import '../../sanctuary/domain/sanctuary_clock.dart';
 import '../../crystals/domain/crystal.dart';
 import '../../crystals/presentation/crystal_texts.dart';
 import '../../journey/application/ritual_cycle_controller.dart';
@@ -117,6 +119,7 @@ class _CrystalResonanceScreenState extends ConsumerState<CrystalResonanceScreen>
   @override
   void initState() {
     super.initState();
+    _sanctuaryTime = ref.read(sanctuaryTimeTrackerProvider);
     WidgetsBinding.instance.addObserver(this);
     ref.read(massageVideoPreheatProvider).warm(massageVideoWarmOrder);
     _playerStateSubscription = _player.onPlayerStateChanged.listen(
@@ -135,8 +138,15 @@ class _CrystalResonanceScreenState extends ConsumerState<CrystalResonanceScreen>
     unawaited(loadCymaticPlate(_crystal));
   }
 
+  late final SanctuaryTimeTracker _sanctuaryTime;
+
+  void _reportSanctuaryPlay() {
+    _sanctuaryTime.setPlaying(SanctuaryStop.crystal, _isPlaying && _projecting);
+  }
+
   @override
   void dispose() {
+    _sanctuaryTime.setPlaying(SanctuaryStop.crystal, false);
     WidgetsBinding.instance.removeObserver(this);
     _simulatedEnd?.cancel();
     unawaited(_restorePortraitChrome());
@@ -215,6 +225,7 @@ class _CrystalResonanceScreenState extends ConsumerState<CrystalResonanceScreen>
       _isPlaying = true;
       _isAudioUnavailable = false;
     });
+    _reportSanctuaryPlay();
     await _allowRotationImmersive();
     if (!mounted || token != _playbackToken) return;
     await _startFrequency(token);
@@ -233,6 +244,7 @@ class _CrystalResonanceScreenState extends ConsumerState<CrystalResonanceScreen>
         _isAudioUnavailable = false;
       });
     }
+    _reportSanctuaryPlay();
     await _restorePortraitChrome();
     await _stopPlayer('Cymatic stop');
   }
@@ -277,6 +289,7 @@ class _CrystalResonanceScreenState extends ConsumerState<CrystalResonanceScreen>
         _isAudioUnavailable = false;
       });
     }
+    _reportSanctuaryPlay();
     await _restorePortraitChrome();
     await _stopPlayer('Cymatic finish');
     if (marking == null) return;
@@ -344,6 +357,7 @@ class _CrystalResonanceScreenState extends ConsumerState<CrystalResonanceScreen>
     final playing = playerState == PlayerState.playing;
     if (!playing && !_followPlayerPause) return;
     setState(() => _isPlaying = playing);
+    _reportSanctuaryPlay();
   }
 
   // --------------------------------------------------------------- audio ---
@@ -434,6 +448,7 @@ class _CrystalResonanceScreenState extends ConsumerState<CrystalResonanceScreen>
       _isAudioUnavailable = true;
       _isPlaying = true;
     });
+    _reportSanctuaryPlay();
     _simulatedClock
       ..reset()
       ..start();
@@ -468,6 +483,7 @@ class _CrystalResonanceScreenState extends ConsumerState<CrystalResonanceScreen>
         // Play hides the panel, like the rituals; pause keeps it up.
         if (resuming) _controlsVisible = false;
       });
+      _reportSanctuaryPlay();
       if (resuming) {
         _simulatedClock.start();
         _scheduleSimulatedEnd(_playbackToken);
@@ -479,6 +495,7 @@ class _CrystalResonanceScreenState extends ConsumerState<CrystalResonanceScreen>
     if (_isPlaying) {
       _followPlayerPause = true;
       setState(() => _isPlaying = false);
+      _reportSanctuaryPlay();
       try {
         await _player.pause();
       } catch (error, stackTrace) {
@@ -494,6 +511,7 @@ class _CrystalResonanceScreenState extends ConsumerState<CrystalResonanceScreen>
       // Play hides the panel, like the rituals; pause keeps it up.
       _controlsVisible = false;
     });
+    _reportSanctuaryPlay();
     try {
       await _player.resume();
     } catch (error, stackTrace) {
