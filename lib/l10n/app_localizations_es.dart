@@ -1751,6 +1751,19 @@ class AppLocalizationsEs extends AppLocalizations {
       '01 La Sala Merkaba. Respiración 4·4·6: inhala 4 segundos, sostén 4 segundos, exhala 6 segundos. Mudras.\n02 Experiencia de Masaje Hikaru. Gua Sha facial. El masaje recorre meridianos, drenaje linfático, fascia y los 54 músculos faciales.\n03 Experiencia de Masaje Hikaru. Gua Sha corporal. Temporizador. Presión: Ligera, Moderada, Firme.\n04 Frecuencia y cimática. 528 Hz, Maestro Jorge Alfano. Bloqueada hasta completar la meditación Merkaba y el masaje de Gua Sha.';
 
   @override
+  String libraryTextRitualTab(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'rituals': 'EL RITUAL',
+      'gua_sha': 'GUA SHA',
+      'meridians': 'MERIDIANOS',
+      'lymphatic': 'LINFÁTICO',
+      'fascia': 'FASCIA',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get merkabaPlay => 'REPRODUCIR';
 
   @override
@@ -2058,10 +2071,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profileLanguageCardSubtitle => 'Elige el idioma de la aplicación.';
 
   @override
-  String get languageEnglish => 'Inglés';
-
-  @override
-  String get languageSpanish => 'Español';
+  String get languageMenuTooltip => 'Cambiar idioma';
 
   @override
   String get headphonesDialogSemanticsLabel => 'Auriculares recomendados';

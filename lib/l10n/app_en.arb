@@ -656,6 +656,12 @@
   "libraryRitualsHeadingSequence": "Sequence",
   "libraryRitualsSequence": "01 The Merkaba Room. Breathing 4·4·6: inhale 4 seconds, hold 4 seconds, exhale 6 seconds. Mudras.\n02 Hikaru Massage Experience. Facial Gua Sha. The massage maps meridians, lymphatic drainage, fascia, and the 54 facial muscles.\n03 Hikaru Massage Experience. Body Gua Sha. Timer. Pressure: Light, Moderate, Firm.\n04 Frequency and cymatics. 528 Hz, Maestro Jorge Alfano. Locked until the Merkaba meditation and the Gua Sha massage are complete.",
 
+  "libraryTextRitualTab": "{id, select, rituals{THE RITUAL} gua_sha{GUA SHA} meridians{MERIDIANS} lymphatic{LYMPHATIC} fascia{FASCIA} other{}}",
+  "@libraryTextRitualTab": {
+    "description": "Short tab label of each page of The Hikaru Ritual, by library topic id.",
+    "placeholders": {"id": {"type": "String"}}
+  },
+
   "merkabaPlay": "PLAY",
   "merkabaPause": "PAUSE",
   "merkabaRepeat": "REPEAT",
@@ -790,13 +796,9 @@
   "@profileLanguageCardSubtitle": {
     "description": "Helper text under the language preference card title."
   },
-  "languageEnglish": "English",
-  "@languageEnglish": {
-    "description": "Label for the English option in the language selector."
-  },
-  "languageSpanish": "Spanish",
-  "@languageSpanish": {
-    "description": "Label for the Spanish option in the language selector."
+  "languageMenuTooltip": "Change language",
+  "@languageMenuTooltip": {
+    "description": "Tooltip and accessibility label of the globe button that opens the language menu."
   },
 
   "headphonesDialogSemanticsLabel": "Headphones recommended",

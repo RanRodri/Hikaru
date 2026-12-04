@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hikaru/core/design_system/theme/app_theme.dart';
 import 'package:hikaru/features/crystals/application/selected_crystal_controller.dart';
 import 'package:hikaru/core/media/remote_image.dart';
@@ -47,17 +48,8 @@ void main() {
         .read(journeyRecommendationControllerProvider.notifier)
         .save(recommendation);
 
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          theme: AppTheme.dark,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const ResonanceChamberScreen(),
-        ),
-      ),
-    );
+    await _pumpChamber(tester, container);
+
     await _pumpReveal(tester);
 
     expect(
@@ -92,17 +84,8 @@ void main() {
 
     await container.read(selectedCrystalProvider.notifier).select(Crystal.jade);
 
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          theme: AppTheme.dark,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const ResonanceChamberScreen(),
-        ),
-      ),
-    );
+    await _pumpChamber(tester, container);
+
     await _pumpReveal(tester);
 
     expect(find.bySemanticsLabel('Assigned crystal JADE'), findsOneWidget);
@@ -125,17 +108,8 @@ void main() {
 
     await container.read(selectedCrystalProvider.notifier).select(Crystal.jade);
 
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          theme: AppTheme.dark,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const ResonanceChamberScreen(),
-        ),
-      ),
-    );
+    await _pumpChamber(tester, container);
+
     await _pumpReveal(tester);
 
     final button = find.text('ENTER MY HIKARU SANCTUARY');
@@ -143,6 +117,34 @@ void main() {
     final keyboardTop = 844 - 336;
     expect(tester.getRect(button).bottom, lessThan(keyboardTop));
   });
+}
+
+/// Mounts the chamber inside a [GoRouter], as in the app: the screen asks
+/// the router whether it can go back.
+Future<void> _pumpChamber(
+  WidgetTester tester,
+  ProviderContainer container,
+) async {
+  final router = GoRouter(
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const ResonanceChamberScreen(),
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp.router(
+        theme: AppTheme.dark,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    ),
+  );
 }
 
 Finder _sceneImage(String fileName) => find.byWidgetPredicate(

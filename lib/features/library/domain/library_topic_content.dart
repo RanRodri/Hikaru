@@ -13,13 +13,29 @@ class LibraryTopicSource {
   final String content;
   final String images;
 
+  /// The English (source) content.
   String get contentAsset => 'assets/library_content/$content.json';
+
+  /// The content in [languageCode]: `<content>.<code>.json` when that
+  /// language is in [libraryContentTranslations], the English file otherwise.
+  String contentAssetFor(String languageCode) =>
+      libraryContentTranslations.contains(languageCode)
+      ? 'assets/library_content/$content.$languageCode.json'
+      : contentAsset;
 
   String imageAsset(String file) => 'assets/images/library/$images/$file';
 
   /// Key of [file] in `libraryImageSizes`.
   String sizeKey(String file) => '$images/$file';
 }
+
+/// Languages, besides English, that ship translated infographic content.
+///
+/// Each one needs a `<content>.<code>.json` next to the English file for the
+/// topics drawn as infographics in that language (see
+/// `LibraryTopicPage.usesInfographic`). The JSON keeps the English structure
+/// and only changes the text.
+const Set<String> libraryContentTranslations = {'ru'};
 
 /// Topics drawn from the client infographics, by library collection id.
 ///

@@ -7,6 +7,7 @@ import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
 import 'app_localizations_es.dart';
+import 'app_localizations_ru.dart';
 
 // ignore_for_file: type=lint
 
@@ -96,6 +97,7 @@ abstract class AppLocalizations {
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
     Locale('es'),
+    Locale('ru'),
   ];
 
   /// Native name of this locale, shown in the language selector.
@@ -2834,6 +2836,12 @@ abstract class AppLocalizations {
   /// **'01 The Merkaba Room. Breathing 4·4·6: inhale 4 seconds, hold 4 seconds, exhale 6 seconds. Mudras.\n02 Hikaru Massage Experience. Facial Gua Sha. The massage maps meridians, lymphatic drainage, fascia, and the 54 facial muscles.\n03 Hikaru Massage Experience. Body Gua Sha. Timer. Pressure: Light, Moderate, Firm.\n04 Frequency and cymatics. 528 Hz, Maestro Jorge Alfano. Locked until the Merkaba meditation and the Gua Sha massage are complete.'**
   String get libraryRitualsSequence;
 
+  /// Short tab label of each page of The Hikaru Ritual, by library topic id.
+  ///
+  /// In en, this message translates to:
+  /// **'{id, select, rituals{THE RITUAL} gua_sha{GUA SHA} meridians{MERIDIANS} lymphatic{LYMPHATIC} fascia{FASCIA} other{}}'**
+  String libraryTextRitualTab(String id);
+
   /// No description provided for @merkabaPlay.
   ///
   /// In en, this message translates to:
@@ -3368,17 +3376,11 @@ abstract class AppLocalizations {
   /// **'Choose the language for the app.'**
   String get profileLanguageCardSubtitle;
 
-  /// Label for the English option in the language selector.
+  /// Tooltip and accessibility label of the globe button that opens the language menu.
   ///
   /// In en, this message translates to:
-  /// **'English'**
-  String get languageEnglish;
-
-  /// Label for the Spanish option in the language selector.
-  ///
-  /// In en, this message translates to:
-  /// **'Spanish'**
-  String get languageSpanish;
+  /// **'Change language'**
+  String get languageMenuTooltip;
 
   /// Accessibility label announcing the headphones note dialog.
   ///
@@ -3590,7 +3592,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en', 'es'].contains(locale.languageCode);
+      <String>['en', 'es', 'ru'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -3603,6 +3605,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsEn();
     case 'es':
       return AppLocalizationsEs();
+    case 'ru':
+      return AppLocalizationsRu();
   }
 
   throw FlutterError(

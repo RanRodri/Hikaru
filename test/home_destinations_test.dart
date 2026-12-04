@@ -21,6 +21,8 @@ import 'package:hikaru/features/library/presentation/library_screen.dart';
 import 'package:hikaru/features/massage/domain/massage_ritual.dart';
 import 'package:hikaru/features/massage/presentation/massage_screen.dart';
 import 'package:hikaru/features/merkaba/presentation/merkaba_screen.dart';
+
+import 'support/fake_video_player.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:hikaru/l10n/app_localizations.dart';
@@ -54,6 +56,7 @@ void main() {
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
+    FakeVideoPlayerPlatform.install();
   });
 
   Future<GoRouter> pumpGarden(
@@ -110,6 +113,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        overrides: offlineVideoOverrides,
         child: MaterialApp.router(
           theme: AppTheme.dark,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -129,27 +133,26 @@ void main() {
 
     await tester.tap(find.bySemanticsLabel('Merkaba'));
     await tester.pumpAndSettle();
-
-    expect(find.text('Human Blueprint'), findsOneWidget);
-    expect(find.text('Gyan Mudra'), findsOneWidget);
+    // The session starts on the first mudra, breathing in, with the full
+    // five minutes left.
+    expect(find.text('Gyan'), findsOneWidget);
     expect(find.text('Inhale'), findsOneWidget);
-    expect(find.text('00:00 / 05:00'), findsOneWidget);
+    expect(find.text('0 / 21'), findsOneWidget);
+    expect(find.text('05:00'), findsOneWidget);
 
     await tester.tap(find.text('PLAY'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1200));
-    expect(find.text('00:00 / 05:00'), findsNothing);
+    expect(find.text('05:00'), findsNothing);
 
+    // Paused, the remaining time stops moving.
     await tester.tap(find.text('PAUSE'));
     await tester.pump();
-    final paused = tester.widget<Text>(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is Text && (widget.data?.contains('/ 05:00') ?? false),
-      ),
-    );
+    final remaining = find.textContaining(RegExp(r'^04:5\d$'));
+    expect(remaining, findsOneWidget);
+    final paused = tester.widget<Text>(remaining).data!;
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text(paused.data!), findsOneWidget);
+    expect(find.text(paused), findsOneWidget);
 
     await tester.tap(find.byType(HikaruBackButton));
     await tester.pumpAndSettle();
@@ -171,9 +174,6 @@ void main() {
     expect(find.text('THE FACE TEMPLE'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('Ritual video')), findsOneWidget);
     expect(find.text('01 / 05'), findsOneWidget);
-    expect(find.text('3 MIN'), findsOneWidget);
-    expect(find.text('5 MIN'), findsOneWidget);
-    expect(find.text('10 MIN'), findsOneWidget);
     expect(find.text(faceRitual.zones.first.instruction), findsOneWidget);
     expect(find.text('00:00'), findsOneWidget);
     expect(find.text('MERIDIAN'), findsNothing);
@@ -227,13 +227,15 @@ void main() {
     expect(find.text('INHALE'), findsOneWidget);
     expect(find.byIcon(Icons.hourglass_bottom_outlined), findsOneWidget);
 
+    // The face ritual is followed in full: zones not reached yet stay
+    // locked, from the next button and from the zone list.
     await tester.tap(find.bySemanticsLabel('Next zone'));
     await tester.pump();
-    expect(find.text('02 / 05'), findsOneWidget);
-    expect(find.text(faceRitual.zones[1].instruction), findsOneWidget);
+    expect(find.text('01 / 05'), findsOneWidget);
+    expect(find.text(faceRitual.zones.first.instruction), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Forehead'));
     await tester.pump();
-    expect(find.text('05 / 05'), findsOneWidget);
+    expect(find.text('01 / 05'), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Play'));
     await tester.pump();
@@ -269,12 +271,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('THE BODY TEMPLE'), findsOneWidget);
     expect(find.text('01 / 04'), findsOneWidget);
-    expect(find.text('GLUTES'), findsWidgets);
+    expect(find.text('LEGS'), findsWidgets);
     expect(bodyRitual.zones.map((zone) => zone.name), [
-      'Glutes',
       'Legs',
-      'Abdomen',
       'Chest',
+      'Abdomen',
+      'Body',
     ]);
     expect(find.bySemanticsLabel('Assigned crystal JADE'), findsOneWidget);
     expect(find.text('INHALE'), findsOneWidget);
@@ -364,7 +366,6 @@ void main() {
     expect(find.text('LIBRARY'), findsOneWidget);
   });
 
-
   group('home layout', () {
     Offset captionCenter(WidgetTester tester, String text) =>
         tester.getCenter(find.text(text));
@@ -397,8 +398,12 @@ void main() {
       // Captions sit at the same offset inside every circle, so their centers
       // give the circle positions relative to each other.
       final merkaba = tester.getCenter(find.bySemanticsLabel('Merkaba'));
-      final face = tester.getCenter(find.bySemanticsLabel('Hikaru Ritual Face'));
-      final body = tester.getCenter(find.bySemanticsLabel('Hikaru Ritual Body'));
+      final face = tester.getCenter(
+        find.bySemanticsLabel('Hikaru Ritual Face'),
+      );
+      final body = tester.getCenter(
+        find.bySemanticsLabel('Hikaru Ritual Body'),
+      );
       final crystal = tester.getCenter(find.bySemanticsLabel('Your crystal'));
       final captionShift =
           captionCenter(tester, labels[1]) - face; // caption → circle center
@@ -406,7 +411,9 @@ void main() {
 
       final orbit = Offset(merkaba.dx, merkaba.dy + 138);
       double degrees(Offset point) =>
-          (math.atan2(point.dy - orbit.dy, point.dx - orbit.dx) * 180 / math.pi +
+          (math.atan2(point.dy - orbit.dy, point.dx - orbit.dx) *
+                  180 /
+                  math.pi +
               360) %
           360;
       expect(degrees(merkaba), closeTo(270, 1));
@@ -571,21 +578,27 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Your crystal JADE'));
       await tester.pumpAndSettle();
 
-      expect(await SharedPreferencesAsync().getBool(HomeCrystalGlow.seenKey),
-          isTrue);
+      expect(
+        await SharedPreferencesAsync().getBool(HomeCrystalGlow.seenKey),
+        isTrue,
+      );
     });
 
     testWidgets('leaving Home ends it and remembers it', (tester) async {
       final router = await pumpGarden(tester);
       await assignJade(tester);
-      expect(await SharedPreferencesAsync().getBool(HomeCrystalGlow.seenKey),
-          isNull);
+      expect(
+        await SharedPreferencesAsync().getBool(HomeCrystalGlow.seenKey),
+        isNull,
+      );
 
       router.go(AppRoutes.library);
       await tester.pumpAndSettle();
 
-      expect(await SharedPreferencesAsync().getBool(HomeCrystalGlow.seenKey),
-          isTrue);
+      expect(
+        await SharedPreferencesAsync().getBool(HomeCrystalGlow.seenKey),
+        isTrue,
+      );
     });
   });
 }

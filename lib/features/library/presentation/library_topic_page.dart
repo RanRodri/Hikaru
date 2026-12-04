@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/design_system/tokens/app_colors.dart';
+import '../../../l10n/app_localizations.dart';
 import '../domain/library_article.dart';
 import '../domain/library_collection.dart';
 import '../domain/library_topic_content.dart';
@@ -10,9 +11,13 @@ import 'library_topic_screen.dart';
 
 final Map<String, Future<LibraryTopicContent>> _topicCache = {};
 
-/// Loads and parses the topic's `content.json`, once per id.
+/// Loads and parses the topic's content JSON, once per id and language.
+///
+/// Uses the translation for [languageCode] when the topic has one and falls
+/// back to the English content if that file cannot be loaded.
 Future<LibraryTopicContent> loadLibraryTopic(
   String id, {
+  String languageCode = 'en',
   AssetBundle? bundle,
 }) {
   final source = libraryTopicSources[id];
@@ -20,12 +25,16 @@ Future<LibraryTopicContent> loadLibraryTopic(
     return Future.error(ArgumentError.value(id, 'id', 'No topic source'));
   }
   final assets = bundle ?? rootBundle;
-  return _topicCache.putIfAbsent(
-    id,
-    () => assets
-        .loadString(source.contentAsset)
-        .then((json) => LibraryTopicContent.fromJson(id, source, json)),
-  );
+
+  Future<LibraryTopicContent> load(String asset) => assets
+      .loadString(asset)
+      .then((json) => LibraryTopicContent.fromJson(id, source, json));
+
+  return _topicCache.putIfAbsent('$id/$languageCode', () {
+    final asset = source.contentAssetFor(languageCode);
+    if (asset == source.contentAsset) return load(asset);
+    return load(asset).catchError((Object _) => load(source.contentAsset));
+  });
 }
 
 /// Chooses how a library id is drawn.
@@ -41,10 +50,14 @@ class LibraryTopicPage extends StatelessWidget {
 
   final String topicId;
 
+  /// Languages whose Merkaba and crystal pages use the translated chapter
+  /// view, because their infographic content only exists in English.
+  static const Set<String> chapterViewLanguages = {'es', 'ru'};
+
   static bool usesInfographic(String id, Locale locale) {
     if (!libraryTopicSources.containsKey(id)) return false;
     if (libraryRitualPageIndex(id) >= 0) return true;
-    return locale.languageCode != 'es';
+    return !chapterViewLanguages.contains(locale.languageCode);
   }
 
   @override
@@ -58,7 +71,7 @@ class LibraryTopicPage extends StatelessWidget {
     if (ritualPage >= 0) return _RitualPages(initialPage: ritualPage);
 
     return FutureBuilder<LibraryTopicContent>(
-      future: loadLibraryTopic(topicId),
+      future: loadLibraryTopic(topicId, languageCode: locale.languageCode),
       builder: (context, snapshot) {
         final content = snapshot.data;
         if (content != null) return LibraryTopicScreen(content: content);
@@ -82,12 +95,24 @@ class _RitualPages extends StatefulWidget {
 }
 
 class _RitualPagesState extends State<_RitualPages> {
-  late final Future<List<LibraryTopicContent>> _pages = Future.wait([
-    for (final page in libraryRitualPages) loadLibraryTopic(page.id),
-  ]);
+  String? _languageCode;
+  late Future<List<LibraryTopicContent>> _pages;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final code = Localizations.localeOf(context).languageCode;
+    if (code == _languageCode) return;
+    _languageCode = code;
+    _pages = Future.wait([
+      for (final page in libraryRitualPages)
+        loadLibraryTopic(page.id, languageCode: code),
+    ]);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return FutureBuilder<List<LibraryTopicContent>>(
       future: _pages,
       builder: (context, snapshot) {
@@ -101,7 +126,7 @@ class _RitualPagesState extends State<_RitualPages> {
           tabs: [
             for (final page in libraryRitualPages)
               LibraryTopicTab(
-                label: libraryRitualPageLabels[page.id]!,
+                label: l10n.libraryTextRitualTab(page.id),
                 thumbnail: page.imageAsset,
               ),
           ],

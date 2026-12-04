@@ -781,7 +781,11 @@ class _MerkabaGuideCopy {
 
   static _MerkabaGuideCopy of(BuildContext context) {
     final code = Localizations.localeOf(context).languageCode;
-    return code == 'es' ? _es : _en;
+    return switch (code) {
+      'es' => _es,
+      'ru' => _ru,
+      _ => _en,
+    };
   }
 }
 
@@ -943,4 +947,84 @@ const _MerkabaGuideCopy _es = _MerkabaGuideCopy(
   guidedMinutes: '5 MINUTOS',
   guidedBody: 'Respiración, mudras y visualización para activar tu Merkaba.',
   guidedSemantics: 'Iniciar la activación guiada de la Merkaba',
+);
+
+const _MerkabaGuideCopy _ru = _MerkabaGuideCopy(
+  eyebrow: 'СВЯТИЛИЩЕ HIKARU',
+  title: 'МЕРКАБА',
+  tagline: 'АКТИВАЦИЯ  ·  БАЛАНС  ·  КОГЕРЕНТНОСТЬ',
+  whatTitle: 'ЧТО ТАКОЕ МЕРКАБА?',
+  whatBody:
+      'Меркаба — это священное геометрическое поле света, представляющее единство тела, ума и духа. Это многомерное средство сознания, которое помогает вернуться к балансу, ясности и внутренней гармонии.',
+  benefitsTitle: 'ПРЕИМУЩЕСТВА',
+  benefits: [
+    _BenefitCopy(Icons.spa_outlined, 'Успокаивает нервную систему'),
+    _BenefitCopy(Icons.hub_outlined, 'Приносит когерентность телу и уму'),
+    _BenefitCopy(Icons.bolt_outlined, 'Повышает энергию и жизненную силу'),
+    _BenefitCopy(Icons.favorite_border, 'Поддерживает эмоциональный баланс'),
+    _BenefitCopy(
+      Icons.auto_awesome_outlined,
+      'Развивает интуицию и внутреннее руководство',
+    ),
+  ],
+  elementsTitle: 'ЧЕТЫРЕ СТИХИИ',
+  elements: [
+    _ElementCopy(
+      '$_guideArt/fire.jpg',
+      'ОГОНЬ',
+      'ПРЕОБРАЖЕНИЕ',
+      'Активирует волю, ясность и направление.',
+    ),
+    _ElementCopy(
+      '$_guideArt/water.jpg',
+      'ВОДА',
+      'ЭМОЦИИ',
+      'Приносит течение, исцеление и восприимчивость.',
+    ),
+    _ElementCopy(
+      '$_guideArt/air.jpg',
+      'ВОЗДУХ',
+      'ЯСНОСТЬ УМА',
+      'Улучшает концентрацию, общение и проницательность.',
+    ),
+    _ElementCopy(
+      '$_guideArt/earth.jpg',
+      'ЗЕМЛЯ',
+      'ЗАЗЕМЛЕНИЕ',
+      'Даёт устойчивость, питание и присутствие в теле.',
+    ),
+  ],
+  howTitle: 'КАК ЭТО РАБОТАЕТ',
+  howBody:
+      'Меркаба создаётся противоположно вращающимися полями двух тетраэдров. Это геометрическое поле гармонизирует поток энергии внутри вас и вокруг вас, соединяя с более высокими состояниями осознанности.',
+  spirit: 'ДУХ',
+  mind: 'УМ',
+  energy: 'ЭНЕРГИЯ',
+  bodyLabel: 'ТЕЛО',
+  practiceTitle: 'ПРАКТИКА',
+  practice: [
+    'Найдите тихое место',
+    'Сядьте удобно',
+    'Дышите 4 - 4 - 6',
+    'Представьте, что Меркаба окружает вас',
+    'Задайте своё намерение',
+  ],
+  mudrasTitle: 'ПЯТЬ МУДР',
+  mudras: [
+    _MudraCopy('$_guideArt/gyan.jpg', 'ГЬЯН', 'Мудрость'),
+    _MudraCopy('$_guideArt/apana.jpg', 'АПАНА', 'Освобождение'),
+    _MudraCopy('$_guideArt/prana.jpg', 'ПРАНА', 'Жизненная сила'),
+    _MudraCopy('$_guideArt/dhyana.jpg', 'ДХЬЯНА', 'Медитация'),
+    _MudraCopy('$_guideArt/anjali.jpg', 'АНДЖАЛИ', 'Связь'),
+  ],
+  breathTitle: 'ДЫХАНИЕ 4 - 4 - 6',
+  breath: [
+    _BreathCopy('4', 'ВДОХ'),
+    _BreathCopy('4', 'ЗАДЕРЖКА'),
+    _BreathCopy('6', 'ВЫДОХ'),
+  ],
+  guidedTitle: 'ВЕДОМАЯ АКТИВАЦИЯ МЕРКАБЫ',
+  guidedMinutes: '5 МИНУТ',
+  guidedBody: 'Дыхание, мудры и визуализация для активации вашей Меркабы.',
+  guidedSemantics: 'Начать ведомую активацию Меркабы',
 );

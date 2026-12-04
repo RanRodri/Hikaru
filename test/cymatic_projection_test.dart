@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hikaru/core/design_system/theme/app_theme.dart';
+import 'package:hikaru/core/design_system/widgets/hikaru_back_button.dart';
 import 'package:hikaru/core/router/app_routes.dart';
 import 'package:hikaru/features/crystals/domain/crystal.dart';
 import 'package:hikaru/features/crystals/presentation/crystal_texts.dart';
@@ -18,6 +19,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import 'support/fake_video_player.dart';
+
 const String _starryNight = 'assets/images/merkaba_starry_night.jpg';
 
 void main() {
@@ -26,6 +29,7 @@ void main() {
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
+    FakeVideoPlayerPlatform.install();
     orientations = [];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, (call) async {
@@ -65,8 +69,10 @@ void main() {
 
     await tester.tap(find.text('START YOUR FREQUENCY'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Have you watched the video tutorial?'),
-        findsOneWidget);
+    expect(
+      find.textContaining('Have you watched the video tutorial?'),
+      findsOneWidget,
+    );
     expect(find.text('WATCH TUTORIAL'), findsOneWidget);
 
     await tester.tap(find.text('CONTINUE TO RESONANCE'));
@@ -85,7 +91,10 @@ void main() {
 
     expect(_assetImage(_starryNight), findsOneWidget);
     expect(find.text('JADE'), findsNothing);
-    expect(find.text('${Crystal.jade.hertz} Hz'), findsNothing);
+    // The frequency info waits in the panel below the screen, hidden until
+    // the surface is tapped.
+    final frequency = find.text(Crystal.jade.hertzLabel);
+    expect(frequency.hitTestable(), findsNothing);
     expect(find.bySemanticsLabel('Pause'), findsNothing);
     expect(find.bySemanticsLabel('Stop'), findsNothing);
     expect(tester.getSize(find.byType(CymaticSignature)), const Size(390, 844));
@@ -104,13 +113,11 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Cymatic'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.bySemanticsLabel('Pause'), findsOneWidget);
-    expect(find.bySemanticsLabel('Stop'), findsOneWidget);
-    expect(find.bySemanticsLabel('Exit'), findsNothing);
-
-    await tester.tap(find.bySemanticsLabel('Pause'));
-    await tester.pump();
+    // Tests have no audio plugin, so the frequency waits on Play.
     expect(find.bySemanticsLabel('Play'), findsOneWidget);
+    expect(find.bySemanticsLabel('Stop'), findsOneWidget);
+    expect(find.bySemanticsLabel('Back 10 seconds'), findsOneWidget);
+    expect(find.bySemanticsLabel('Exit'), findsNothing);
 
     await tester.tap(find.bySemanticsLabel('Stop'));
     await _pumpUntil(tester, find.text('RETURN TO COHERENCE'));
@@ -141,40 +148,41 @@ void main() {
     expect(find.text('ACTIVATE MY FREQUENCY'), findsOneWidget);
   });
 
-  testWidgets('(b) without a video the tutorial shows the placeholder and '
-      'never marks itself watched', (tester) async {
+  testWidgets('(b) finishing the tutorial marks it watched and continues to '
+      'the resonance', (tester) async {
+    FakeVideoPlayerPlatform.install(duration: const Duration(seconds: 1));
     _phone(tester);
     await _pumpCrystal(tester);
+    final progress = CrystalTutorialProgress(SharedPreferencesAsync());
 
     await tester.tap(find.text('VIDEO TUTORIAL'));
-    await _pumpUntil(tester, find.text('Tutorial video coming soon'));
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(find.bySemanticsLabel('Close'), findsOneWidget);
-    expect(find.text('CONTINUE TO RESONANCE'), findsOneWidget);
+    await _pumpUntil(tester, find.text('THE CRYSTAL TUTORIAL'));
+    // Continue only appears once the video has been watched to the end.
+    expect(find.text('CONTINUE'), findsNothing);
+    expect(await progress.hasWatched(Crystal.jade), isFalse);
 
-    await tester.tap(find.text('CONTINUE TO RESONANCE'));
+    await tester.tap(find.bySemanticsLabel('Play'));
+    await _pumpUntil(tester, find.text('CONTINUE'));
+    expect(await progress.hasWatched(Crystal.jade), isTrue);
+
+    await tester.ensureVisible(find.text('CONTINUE'));
+    await tester.tap(find.text('CONTINUE'));
     await tester.pumpAndSettle();
 
     // Straight to the headphones note: no reminder after the tutorial.
     expect(find.textContaining('Have you watched'), findsNothing);
     expect(find.text('ACTIVATE MY FREQUENCY'), findsOneWidget);
-    expect(
-      await CrystalTutorialProgress(
-        SharedPreferencesAsync(),
-      ).hasWatched(Crystal.jade),
-      isFalse,
-    );
   });
 
-  testWidgets('(b) closing the placeholder returns to the crystal', (
+  testWidgets('(b) back from the tutorial returns to the crystal', (
     tester,
   ) async {
     _phone(tester);
     await _pumpCrystal(tester);
 
     await tester.tap(find.text('VIDEO TUTORIAL'));
-    await _pumpUntil(tester, find.bySemanticsLabel('Close'));
-    await tester.tap(find.bySemanticsLabel('Close'));
+    await _pumpUntil(tester, find.text('THE CRYSTAL TUTORIAL'));
+    await tester.tap(find.byType(HikaruBackButton));
     await tester.pumpAndSettle();
     expect(find.text('START YOUR FREQUENCY'), findsOneWidget);
   });
@@ -233,14 +241,18 @@ void main() {
     final router = GoRouter(
       initialLocation: AppRoutes.crystalResonanceFor(Crystal.jade.name),
       routes: [
+        // As in the app router: the guide is a child of the crystal route,
+        // so Back returns to the crystal.
         GoRoute(
           path: AppRoutes.crystalResonance,
           builder: (context, state) =>
               const CrystalResonanceScreen(crystal: Crystal.jade),
-        ),
-        GoRoute(
-          path: AppRoutes.libraryTopic,
-          builder: (context, state) => const Scaffold(body: Text('TOPIC')),
+          routes: [
+            GoRoute(
+              path: 'library',
+              builder: (context, state) => const Scaffold(body: Text('TOPIC')),
+            ),
+          ],
         ),
       ],
     );
@@ -248,6 +260,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        overrides: offlineVideoOverrides,
         child: MaterialApp.router(
           theme: AppTheme.dark,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -266,11 +279,12 @@ void main() {
     await tester.tap(find.text('YOUR CRYSTAL'));
     await tester.pumpAndSettle();
 
+    // The guide opens on top of the crystal, so Back returns to it.
     expect(find.text('TOPIC'), findsOneWidget);
-    expect(
-      router.routerDelegate.currentConfiguration.uri.path,
-      AppRoutes.libraryTopicFor(Crystal.jade.name),
-    );
+    expect(router.canPop(), isTrue);
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.text('START YOUR FREQUENCY'), findsOneWidget);
   });
 
   testWidgets('(e) the crystal screen keeps only the essentials', (
@@ -315,6 +329,7 @@ Future<void> _pumpCrystal(
 }) async {
   await tester.pumpWidget(
     ProviderScope(
+      overrides: offlineVideoOverrides,
       child: MaterialApp(
         theme: AppTheme.dark,
         locale: locale,

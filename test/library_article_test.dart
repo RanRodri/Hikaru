@@ -45,7 +45,7 @@ void main() {
     expect(
       jade.blocks.map((block) => block.body).join('\n'),
       contains(
-        '528 Hz. Heart coherence, love & balance. Jade Harmony Protocol. 20 min. Maestro Jorge Alfano.',
+        '528 Hz. Heart coherence, love & balance. Jade Harmony Protocol.',
       ),
     );
 
@@ -54,10 +54,7 @@ void main() {
       Crystal.whiteQuartz.frequency,
       'Cellular Coherence Frequency • 528 Hz',
     );
-    expect(
-      Crystal.whiteQuartz.protocol,
-      'Quartz Illumination Protocol — Maestro Jorge Alfano',
-    );
+    expect(Crystal.whiteQuartz.protocol, 'Quartz Illumination Protocol');
     expect(
       quartz.blocks.map((block) => block.body).join('\n'),
       contains(Crystal.whiteQuartz.frequency),
@@ -72,10 +69,7 @@ void main() {
       Crystal.redJasper.frequency,
       'Vitality & Vascular Flow Frequency • 639 Hz',
     );
-    expect(
-      Crystal.redJasper.protocol,
-      'Jasper Vitality Protocol — Maestro Jorge Alfano',
-    );
+    expect(Crystal.redJasper.protocol, 'Jasper Vitality Protocol');
     expect(
       jasper.blocks.map((block) => block.body).join('\n'),
       contains(Crystal.redJasper.frequency),

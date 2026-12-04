@@ -73,6 +73,7 @@ dev_dependencies:
   build_runner: ^2.15.1
   mocktail: ^1.0.5
   shared_preferences_platform_interface: ^2.4.1
+  video_player_platform_interface: ^6.9.0
   flutter_launcher_icons: ^0.14.4
 
 flutter_launcher_icons:

@@ -491,6 +491,8 @@
   "libraryRitualsHeadingSequence": "Secuencia",
   "libraryRitualsSequence": "01 La Sala Merkaba. Respiración 4·4·6: inhala 4 segundos, sostén 4 segundos, exhala 6 segundos. Mudras.\n02 Experiencia de Masaje Hikaru. Gua Sha facial. El masaje recorre meridianos, drenaje linfático, fascia y los 54 músculos faciales.\n03 Experiencia de Masaje Hikaru. Gua Sha corporal. Temporizador. Presión: Ligera, Moderada, Firme.\n04 Frecuencia y cimática. 528 Hz, Maestro Jorge Alfano. Bloqueada hasta completar la meditación Merkaba y el masaje de Gua Sha.",
 
+  "libraryTextRitualTab": "{id, select, rituals{EL RITUAL} gua_sha{GUA SHA} meridians{MERIDIANOS} lymphatic{LINFÁTICO} fascia{FASCIA} other{}}",
+
   "merkabaPlay": "REPRODUCIR",
   "merkabaPause": "PAUSAR",
   "merkabaRepeat": "REPETIR",
@@ -583,8 +585,7 @@
 
   "profileLanguageCardTitle": "IDIOMA",
   "profileLanguageCardSubtitle": "Elige el idioma de la aplicación.",
-  "languageEnglish": "Inglés",
-  "languageSpanish": "Español",
+  "languageMenuTooltip": "Cambiar idioma",
 
   "headphonesDialogSemanticsLabel": "Auriculares recomendados",
   "headphonesDialogEyebrow": "DESPIERTA TUS SENTIDOS",
