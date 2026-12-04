@@ -178,6 +178,7 @@ void main() {
       sanctuaryStopForPath('/resonance-chamber/jade'),
       SanctuaryStop.crystal,
     );
+    expect(sanctuaryStopForPath('/resonance-chamber/jade/library'), isNull);
     expect(sanctuaryStopForPath('/resonance-chamber'), isNull);
     expect(sanctuaryStopForPath('/home/four-temples'), isNull);
     expect(sanctuaryStopForPath('/home/library'), isNull);
