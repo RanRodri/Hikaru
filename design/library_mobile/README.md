@@ -6,5 +6,5 @@ Mapping to `lib/features/library/domain/library_collection.dart`:
 - meridians, lymphatic, fascia → NEW LibraryCollection ids 'meridians', 'lymphatic', 'fascia' (need new thumbnail images `assets/images/library_<id>.png`; can use assets/hero_face.webp crop).
 Text marked [UNCERTAIN] in rituals/content.json must be confirmed by the client (see typos_fixed).
 `src/` = original infographics. Scripts: crops.py, content.py, render.py, layout.py.
-- merkaba → existing `merkabaCollection` (libraryMerkabaId), screen `library_merkaba_guide.dart`. CONFLICT: infographic mudras Gyan/Apana/Prana/Dhyana/Anjali vs app session Gyan/Vayu/Lotus/Akash/Anjali. "Guided Merkaba Activation" card → links to the existing Merkaba session.
+- merkaba → existing `merkabaCollection` (libraryMerkabaId), screen `library_merkaba_guide.dart`. Both mudra lists are official: Temple Library Gyan/Apana/Prana/Dhyana/Anjali, Merkaba Room Gyan/Vayu/Lotus/Akash/Anjali. "Guided Merkaba Activation" card → links to the existing Merkaba session.
 - gua_sha → recommended NEW collection 'gua_sha' (overlaps with rituals; see gua_sha/layout.md conflicts).

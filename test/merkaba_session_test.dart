@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hikaru/features/merkaba/data/merkaba_progress_repository.dart';
+import 'package:hikaru/features/merkaba/domain/merkaba_mudra_steps.dart';
 import 'package:hikaru/features/merkaba/domain/merkaba_session.dart';
 import 'package:hikaru/features/merkaba/presentation/merkaba_painter.dart';
 import 'package:hikaru/features/merkaba/data/merkaba_video_source.dart';
@@ -115,6 +116,28 @@ void main() {
     expect(merkabaFrameAt(const Duration(seconds: 11)).breathLevel, 0.5);
   });
 
+  test('session how-to is the supplied text for the five mudras', () {
+    expect(merkabaScenes.map((scene) => scene.mudra), [
+      'Gyan Mudra',
+      'Vayu Mudra',
+      'Lotus Mudra',
+      'Akash Mudra',
+      'Anjali',
+    ]);
+    expect(
+      merkabaSessionMudraSteps('en', merkabaScenes[2]).single,
+      lotusHowToEn,
+    );
+    expect(
+      merkabaSessionMudraSteps('es', merkabaScenes[1]).single,
+      vayuHowToEs,
+    );
+    expect(
+      merkabaSessionMudraSteps('ru', merkabaScenes[3]).single,
+      akashHowToRu,
+    );
+  });
+
   test('mudras change at the brief timestamps', () {
     String mudraAt(int seconds) =>
         merkabaFrameAt(Duration(seconds: seconds)).scene.mudra;
@@ -149,6 +172,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Lotus Mudra'), findsOneWidget);
+    expect(find.text(lotusHowToEn), findsOneWidget);
     expect(find.text('Inhale'), findsOneWidget);
     expect(find.text('11 / 21'), findsOneWidget);
     expect(find.text('02:26'), findsOneWidget);

@@ -4,6 +4,7 @@ import 'package:hikaru/features/library/domain/library_article.dart';
 import 'package:hikaru/features/library/domain/library_collection.dart';
 import 'package:hikaru/features/library/domain/library_topic_content.dart';
 import 'package:hikaru/features/library/presentation/library_merkaba_guide.dart';
+import 'package:hikaru/features/merkaba/domain/merkaba_mudra_steps.dart';
 
 void main() {
   test('library topics reuse source copy and omit empty sections', () {
@@ -119,7 +120,29 @@ void main() {
         meanings[code],
         reason: code,
       );
-      expect(mudras.every((mudra) => mudra.steps.isEmpty), isTrue);
+      expect(mudras.map((mudra) => mudra.steps.single), switch (code) {
+        'es' => [
+          gyanHowToEs,
+          apanaHowToEs,
+          pranaHowToEs,
+          dhyanaHowToEs,
+          anjaliHowToEs,
+        ],
+        'ru' => [
+          gyanHowToRu,
+          apanaHowToRu,
+          pranaHowToRu,
+          dhyanaHowToRu,
+          anjaliHowToRu,
+        ],
+        _ => [
+          gyanHowToEn,
+          apanaHowToEn,
+          pranaHowToEn,
+          dhyanaHowToEn,
+          anjaliHowToEn,
+        ],
+      }, reason: code);
       expect(
         mudras.every((mudra) => mudra.asset.endsWith('.webp')),
         isTrue,

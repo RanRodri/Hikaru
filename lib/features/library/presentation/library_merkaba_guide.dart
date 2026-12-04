@@ -12,6 +12,7 @@ import '../../../core/design_system/tokens/app_typography.dart';
 import '../../../core/design_system/widgets/hikaru_navigation_bar.dart';
 import '../../../core/design_system/widgets/hikaru_scroll_page.dart';
 import '../../../core/router/app_routes.dart';
+import '../../merkaba/domain/merkaba_mudra_steps.dart';
 import 'library_screen.dart';
 
 const String _guideArt = 'assets/images/merkaba_guide';
@@ -724,8 +725,7 @@ class _ElementCopy {
 /// One mudra in the library guide.
 ///
 /// Names and meanings are the copy already written for this guide. [steps]
-/// is how to form the mudra. That text is not in the catalog, so the list
-/// stays empty until it is supplied. Nothing here is guessed.
+/// is the official how-to, copied as supplied.
 class MerkabaMudraGuide {
   const MerkabaMudraGuide(
     this.asset,
@@ -757,27 +757,102 @@ List<MerkabaMudraGuide> merkabaMudraGuideFor(String languageCode) =>
 const String _mudraArt = 'assets/images/library/merkaba';
 
 const List<MerkabaMudraGuide> _enMudras = [
-  MerkabaMudraGuide('$_mudraArt/mudra_gyan.webp', 'GYAN', 'Wisdom'),
-  MerkabaMudraGuide('$_mudraArt/mudra_apana.webp', 'APANA', 'Release'),
-  MerkabaMudraGuide('$_mudraArt/mudra_prana.webp', 'PRANA', 'Vitality'),
-  MerkabaMudraGuide('$_mudraArt/mudra_dhyana.webp', 'DHYANA', 'Meditation'),
-  MerkabaMudraGuide('$_mudraArt/mudra_anjali.webp', 'ANJALI', 'Connection'),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_gyan.webp',
+    'GYAN',
+    'Wisdom',
+    steps: [gyanHowToEn],
+  ),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_apana.webp',
+    'APANA',
+    'Release',
+    steps: [apanaHowToEn],
+  ),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_prana.webp',
+    'PRANA',
+    'Vitality',
+    steps: [pranaHowToEn],
+  ),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_dhyana.webp',
+    'DHYANA',
+    'Meditation',
+    steps: [dhyanaHowToEn],
+  ),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_anjali.webp',
+    'ANJALI',
+    'Connection',
+    steps: [anjaliHowToEn],
+  ),
 ];
 
 const List<MerkabaMudraGuide> _esMudras = [
-  MerkabaMudraGuide('$_mudraArt/mudra_gyan.webp', 'GYAN', 'Sabiduría'),
-  MerkabaMudraGuide('$_mudraArt/mudra_apana.webp', 'APANA', 'Liberación'),
-  MerkabaMudraGuide('$_mudraArt/mudra_prana.webp', 'PRANA', 'Vitalidad'),
-  MerkabaMudraGuide('$_mudraArt/mudra_dhyana.webp', 'DHYANA', 'Meditación'),
-  MerkabaMudraGuide('$_mudraArt/mudra_anjali.webp', 'ANJALI', 'Conexión'),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_gyan.webp',
+    'GYAN',
+    'Sabiduría',
+    steps: [gyanHowToEs],
+  ),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_apana.webp',
+    'APANA',
+    'Liberación',
+    steps: [apanaHowToEs],
+  ),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_prana.webp',
+    'PRANA',
+    'Vitalidad',
+    steps: [pranaHowToEs],
+  ),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_dhyana.webp',
+    'DHYANA',
+    'Meditación',
+    steps: [dhyanaHowToEs],
+  ),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_anjali.webp',
+    'ANJALI',
+    'Conexión',
+    steps: [anjaliHowToEs],
+  ),
 ];
 
 const List<MerkabaMudraGuide> _ruMudras = [
-  MerkabaMudraGuide('$_mudraArt/mudra_gyan.webp', 'ГЬЯН', 'Мудрость'),
-  MerkabaMudraGuide('$_mudraArt/mudra_apana.webp', 'АПАНА', 'Освобождение'),
-  MerkabaMudraGuide('$_mudraArt/mudra_prana.webp', 'ПРАНА', 'Жизненная сила'),
-  MerkabaMudraGuide('$_mudraArt/mudra_dhyana.webp', 'ДХЬЯНА', 'Медитация'),
-  MerkabaMudraGuide('$_mudraArt/mudra_anjali.webp', 'АНДЖАЛИ', 'Связь'),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_gyan.webp',
+    'ГЬЯН',
+    'Мудрость',
+    steps: [gyanHowToRu],
+  ),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_apana.webp',
+    'АПАНА',
+    'Освобождение',
+    steps: [apanaHowToRu],
+  ),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_prana.webp',
+    'ПРАНА',
+    'Жизненная сила',
+    steps: [pranaHowToRu],
+  ),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_dhyana.webp',
+    'ДХЬЯНА',
+    'Медитация',
+    steps: [dhyanaHowToRu],
+  ),
+  MerkabaMudraGuide(
+    '$_mudraArt/mudra_anjali.webp',
+    'АНДЖАЛИ',
+    'Связь',
+    steps: [anjaliHowToRu],
+  ),
 ];
 
 /// Numbered how-to for one mudra. Drawn only when [MerkabaMudraGuide.steps]
@@ -882,7 +957,8 @@ const _MerkabaGuideCopy _en = _MerkabaGuideCopy(
   title: 'THE MERKABA',
   tagline: 'ACTIVATION  ·  BALANCE  ·  COHERENCE',
   whatTitle: 'WHAT IS THE MERKABA?',
-  whatBody: 'The Merkaba is a sacred geometric field of light that represents the union of body, mind and spirit. It is a multidimensional vehicle of consciousness that helps us return to balance, clarity and inner harmony.',
+  whatBody:
+      'The Merkaba is a sacred geometric field of light that represents the union of body, mind and spirit. It is a multidimensional vehicle of consciousness that helps us return to balance, clarity and inner harmony.',
   benefitsTitle: 'BENEFITS',
   benefits: [
     _BenefitCopy(Icons.spa_outlined, 'Calms the nervous system'),
@@ -922,7 +998,8 @@ const _MerkabaGuideCopy _en = _MerkabaGuideCopy(
     ),
   ],
   howTitle: 'HOW IT WORKS',
-  howBody: 'The Merkaba is created by the counter-rotating fields of two tetrahedrons. This geometric field harmonizes the flow of energy within and around you, connecting you to higher states of awareness.',
+  howBody:
+      'The Merkaba is created by the counter-rotating fields of two tetrahedrons. This geometric field harmonizes the flow of energy within and around you, connecting you to higher states of awareness.',
   spirit: 'SPIRIT',
   mind: 'MIND',
   energy: 'ENERGY',
@@ -953,7 +1030,8 @@ const _MerkabaGuideCopy _es = _MerkabaGuideCopy(
   title: 'LA MERKABA',
   tagline: 'ACTIVACIÓN  ·  EQUILIBRIO  ·  COHERENCIA',
   whatTitle: '¿QUÉ ES LA MERKABA?',
-  whatBody: 'La Merkaba es un campo geométrico de luz que representa la unión del cuerpo, la mente y el espíritu. Es un vehículo de conciencia que ayuda a volver al equilibrio, la claridad y la armonía interior.',
+  whatBody:
+      'La Merkaba es un campo geométrico de luz que representa la unión del cuerpo, la mente y el espíritu. Es un vehículo de conciencia que ayuda a volver al equilibrio, la claridad y la armonía interior.',
   benefitsTitle: 'BENEFICIOS',
   benefits: [
     _BenefitCopy(Icons.spa_outlined, 'Calma el sistema nervioso'),
@@ -993,7 +1071,8 @@ const _MerkabaGuideCopy _es = _MerkabaGuideCopy(
     ),
   ],
   howTitle: 'CÓMO FUNCIONA',
-  howBody: 'La Merkaba se crea con los campos de dos tetraedros que giran en sentidos opuestos. Ese campo geométrico armoniza la energía dentro y alrededor de ti, y te conecta con estados más altos de conciencia.',
+  howBody:
+      'La Merkaba se crea con los campos de dos tetraedros que giran en sentidos opuestos. Ese campo geométrico armoniza la energía dentro y alrededor de ti, y te conecta con estados más altos de conciencia.',
   spirit: 'ESPÍRITU',
   mind: 'MENTE',
   energy: 'ENERGÍA',
@@ -1024,7 +1103,8 @@ const _MerkabaGuideCopy _ru = _MerkabaGuideCopy(
   title: 'МЕРКАБА',
   tagline: 'АКТИВАЦИЯ  ·  БАЛАНС  ·  КОГЕРЕНТНОСТЬ',
   whatTitle: 'ЧТО ТАКОЕ МЕРКАБА?',
-  whatBody: 'Меркаба — это священное геометрическое поле света, представляющее единство тела, ума и духа. Это многомерное средство сознания, которое помогает вернуться к балансу, ясности и внутренней гармонии.',
+  whatBody:
+      'Меркаба — это священное геометрическое поле света, представляющее единство тела, ума и духа. Это многомерное средство сознания, которое помогает вернуться к балансу, ясности и внутренней гармонии.',
   benefitsTitle: 'ПРЕИМУЩЕСТВА',
   benefits: [
     _BenefitCopy(Icons.spa_outlined, 'Успокаивает нервную систему'),
@@ -1064,7 +1144,8 @@ const _MerkabaGuideCopy _ru = _MerkabaGuideCopy(
     ),
   ],
   howTitle: 'КАК ЭТО РАБОТАЕТ',
-  howBody: 'Меркаба создаётся противоположно вращающимися полями двух тетраэдров. Это геометрическое поле гармонизирует поток энергии внутри вас и вокруг вас, соединяя с более высокими состояниями осознанности.',
+  howBody:
+      'Меркаба создаётся противоположно вращающимися полями двух тетраэдров. Это геометрическое поле гармонизирует поток энергии внутри вас и вокруг вас, соединяя с более высокими состояниями осознанности.',
   spirit: 'ДУХ',
   mind: 'УМ',
   energy: 'ЭНЕРГИЯ',
