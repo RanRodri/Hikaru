@@ -18,6 +18,8 @@ import '../../../core/design_system/tokens/app_typography.dart';
 import '../../../core/design_system/widgets/hikaru_header.dart';
 import '../../../core/router/app_routes.dart';
 import '../../crystals/application/selected_crystal_controller.dart';
+import '../../sanctuary/application/sanctuary_time_tracker.dart';
+import '../../sanctuary/domain/sanctuary_clock.dart';
 import '../../crystals/domain/crystal.dart';
 import '../../journey/application/ritual_cycle_controller.dart';
 import '../../journey/domain/ritual_cycle.dart';
@@ -92,6 +94,7 @@ class _MassageScreenState extends ConsumerState<MassageScreen>
   static const Duration _endTolerance = Duration(milliseconds: 300);
 
   late final Ticker _ticker;
+  late final SanctuaryTimeTracker _sanctuaryTime;
   late final MassageVideoSource _videos;
   late final MassageVideoPreheat _preheat;
   VideoPlayerController? _video;
@@ -141,6 +144,7 @@ class _MassageScreenState extends ConsumerState<MassageScreen>
   @override
   void initState() {
     super.initState();
+    _sanctuaryTime = ref.read(sanctuaryTimeTrackerProvider);
     _ticker = createTicker(_handleTick);
     _sheet.addListener(_handleSheet);
     _videos = ref.read(massageVideoSourceProvider);
@@ -216,6 +220,7 @@ class _MassageScreenState extends ConsumerState<MassageScreen>
       _position = _estimate(value);
       if (playing && _position > _furthest) _furthest = _position;
     });
+    if (wasPlaying != playing) _reportSanctuaryPlay();
     if (wasPlaying && !playing && !_ritualFinished) _revealPanel();
     if (_ritualFinished) _handleCompleted();
   }
@@ -236,6 +241,7 @@ class _MassageScreenState extends ConsumerState<MassageScreen>
     if (_completionReported) return;
     _completionReported = true;
     setState(() => _playing = false);
+    _reportSanctuaryPlay();
     _revealPanel();
     final onCompleted = widget.onCompleted;
     if (onCompleted != null) {
@@ -279,8 +285,24 @@ class _MassageScreenState extends ConsumerState<MassageScreen>
     return ritual.zoneIndexAt(_furthest);
   }
 
+  void _reportSanctuaryPlay() {
+    final stop = switch (widget.surface) {
+      MassageSurface.face => SanctuaryStop.facial,
+      MassageSurface.body => SanctuaryStop.body,
+      MassageSurface.tutorial => null,
+    };
+    if (stop == null) return;
+    _sanctuaryTime.setPlaying(stop, _playing);
+  }
+
   @override
   void dispose() {
+    final stop = switch (widget.surface) {
+      MassageSurface.face => SanctuaryStop.facial,
+      MassageSurface.body => SanctuaryStop.body,
+      MassageSurface.tutorial => null,
+    };
+    if (stop != null) _sanctuaryTime.setPlaying(stop, false);
     _preheat.release(ritualFor(widget.surface).videoStoragePath);
     _sheet.removeListener(_handleSheet);
     _sheet.dispose();

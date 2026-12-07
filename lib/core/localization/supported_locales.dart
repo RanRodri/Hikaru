@@ -1,7 +1,11 @@
 import 'dart:ui' show Locale;
 
 /// The languages Hikaru ships. English is the default and template locale.
-const List<Locale> supportedLocales = [Locale('en'), Locale('es')];
+const List<Locale> supportedLocales = [
+  Locale('en'),
+  Locale('es'),
+  Locale('ru'),
+];
 
 /// Language used until the user picks another one in Profile. The device
 /// language is intentionally ignored.

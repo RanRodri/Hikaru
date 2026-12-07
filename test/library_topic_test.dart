@@ -354,7 +354,7 @@ void main() {
     final tabs = [
       for (final page in libraryRitualPages)
         LibraryTopicTab(
-          label: libraryRitualPageLabels[page.id]!,
+          label: page.name,
           thumbnail: page.imageAsset,
         ),
     ];

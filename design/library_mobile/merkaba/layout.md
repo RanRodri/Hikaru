@@ -31,7 +31,7 @@ Mockup: `mockup_merkaba.png`
 13. **heading** — Section heading gold + gold divider  
    `PRACTICE`
 14. **numbered** — Numbered list (gold outlined circle number)
-15. **heading** — Section heading gold + gold divider / sub: NOTE: differs from the app session mudras (see conflicts)  
+15. **heading** — Section heading gold + gold divider / sub: NOTE: Temple Library set. The Merkaba Room uses Gyan, Vayu, Lotus, Akash and Anjali. Both lists are official.  
    `THE FIVE MUDRAS`
 16. **cards** — Cards (5) as **horizontal scroll, card width ~130**: img mudra_gyan.webp → GYAN, img mudra_apana.webp → APANA, img mudra_prana.webp → PRANA, img mudra_dhyana.webp → DHYANA, img mudra_anjali.webp → ANJALI
 17. **heading** — Section heading gold + gold divider  
@@ -51,5 +51,5 @@ Breath, mudras and visualization to activate your Merkaba.`
 - Do not render text as images; all text comes from content.json.
 
 ## Conflicts / notes
-- MUDRAS: infographic lists Gyan, Apana, Prana, Dhyana, Anjali; app Merkaba session (lib/l10n/app_localizations_*.dart) uses Gyan, Vayu, Lotus, Akash, Anjali. Transcribed verbatim; client must decide which set is correct.
+- MUDRAS: both lists are official. Temple Library: Gyan, Apana, Prana, Dhyana, Anjali. Merkaba Room: Gyan, Vayu, Lotus, Akash, Anjali.
 - "GUIDED MERKABA ACTIVATION" card: tappable, navigates to the existing Merkaba guided session.

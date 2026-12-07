@@ -164,15 +164,6 @@ const List<LibraryCollection> libraryRitualPages = [
   fasciaCollection,
 ];
 
-/// Short tab label of each ritual page.
-const Map<String, String> libraryRitualPageLabels = {
-  libraryRitualsId: 'THE RITUAL',
-  libraryGuaShaId: 'GUA SHA',
-  libraryMeridiansId: 'MERIDIANS',
-  libraryLymphaticId: 'LYMPHATIC',
-  libraryFasciaId: 'FASCIA',
-};
-
 /// Index of [id] among the ritual pages, or -1.
 int libraryRitualPageIndex(String id) =>
     libraryRitualPages.indexWhere((page) => page.id == id);

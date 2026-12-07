@@ -21,8 +21,10 @@ const Duration merkabaVideoSeekSettle = Duration(seconds: 3);
 
 enum MerkabaVideoStatus { loading, ready, failed }
 
-/// The silent pre-rendered video. The session clock leads: the screen tells
-/// the playback where the clock is and the playback follows.
+/// The silent pre-rendered video. The session clock leads the breath and the
+/// bar: the screen tells the playback where the clock is and the playback
+/// follows. The mudra reads [playbackPosition] so it stays with the picture
+/// when that picture stalls.
 abstract class MerkabaVideoPlayback extends ChangeNotifier {
   MerkabaVideoStatus get status;
 
@@ -47,10 +49,41 @@ abstract class MerkabaVideoPlayback extends ChangeNotifier {
 
   /// The picture, covering its box.
   Widget buildView();
+
+  /// Where the picture actually is, once it has been placed on the timeline.
+  ///
+  /// Stays null while the video is loading, has failed, or has not been
+  /// seeked yet. The mudra follows this so a stall does not change the hand
+  /// before the picture does.
+  final PicturePosition playbackPosition = PicturePosition();
+
+  /// True while a seek is in flight and its position is not yet the picture.
+  bool get isSeeking => false;
+
+  @override
+  void dispose() {
+    playbackPosition.dispose();
+    super.dispose();
+  }
 }
 
-typedef MerkabaVideoPlaybackFactory =
-    MerkabaVideoPlayback Function(MerkabaVideoSource source);
+typedef MerkabaVideoPlaybackFactory = MerkabaVideoPlayback Function(
+  MerkabaVideoSource source,
+);
+
+/// Picture clock. [show] wakes listeners even when the position is unchanged,
+/// so a seek that lands on the current frame still releases a mudra preview.
+class PicturePosition extends ValueNotifier<Duration?> {
+  PicturePosition() : super(null);
+
+  void show(Duration position) {
+    if (value != position) {
+      value = position;
+      return;
+    }
+    notifyListeners();
+  }
+}
 
 /// Plays the video with `video_player`, muted and mixing with other audio so
 /// it never takes the audio session away from the ambient sound.
@@ -123,15 +156,22 @@ class VideoPlayerMerkabaPlayback extends MerkabaVideoPlayback {
     }
     await controller.setVolume(0);
     await controller.setLooping(false);
-    controller.addListener(_watchForErrors);
+    controller.addListener(_watchController);
     _controller = controller;
     _status = MerkabaVideoStatus.ready;
     notifyListeners();
     if (_wantsPlay) await play(_clock);
   }
 
-  void _watchForErrors() {
-    if (_controller?.value.hasError ?? false) _fail();
+  void _watchController() {
+    final controller = _controller;
+    if (controller == null) return;
+    if (controller.value.hasError) {
+      _fail();
+      return;
+    }
+    if (!_positioned || _seeking) return;
+    playbackPosition.show(controller.value.position);
   }
 
   void _fail() {
@@ -156,18 +196,27 @@ class VideoPlayerMerkabaPlayback extends MerkabaVideoPlayback {
     }
   }
 
+  @override
+  bool get isSeeking => _seeking;
+
   /// Runs one seek at a time and remembers when it landed.
+  ///
+  /// The picture position is published after [isSeeking] flips back, so a
+  /// listener can tell a landed frame from one still in flight.
   Future<void> _seekTo(VideoPlayerController controller, Duration clock) async {
     if (_seeking) {
       _pendingSeek = clock;
       return;
     }
     _seeking = true;
+    late Duration landed;
     try {
       var target = clock;
       while (true) {
-        await controller.seekTo(_clamped(controller, target));
+        final clamped = _clamped(controller, target);
+        await controller.seekTo(clamped);
         _positioned = true;
+        landed = controller.value.position;
         final next = _pendingSeek;
         _pendingSeek = null;
         if (next == null || _disposed) break;
@@ -177,6 +226,7 @@ class VideoPlayerMerkabaPlayback extends MerkabaVideoPlayback {
       _seeking = false;
       _settledAt = DateTime.now();
     }
+    if (!_disposed) playbackPosition.show(landed);
   }
 
   /// True while the last seek may still be decoding or buffering, so its
@@ -302,7 +352,7 @@ class VideoPlayerMerkabaPlayback extends MerkabaVideoPlayback {
     final controller = _controller;
     _controller = null;
     if (controller != null) {
-      controller.removeListener(_watchForErrors);
+      controller.removeListener(_watchController);
       unawaited(controller.dispose());
     }
     super.dispose();

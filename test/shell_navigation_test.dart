@@ -6,10 +6,13 @@ import 'package:hikaru/core/design_system/theme/app_theme.dart';
 import 'package:hikaru/core/design_system/widgets/hikaru_navigation_bar.dart';
 import 'package:hikaru/core/router/app_router.dart';
 import 'package:hikaru/core/router/app_routes.dart';
+import 'package:hikaru/features/merkaba/presentation/merkaba_screen.dart';
 import 'package:hikaru/features/splash/presentation/splash_controller.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:hikaru/l10n/app_localizations.dart';
+
+import 'support/fake_video_player.dart';
 
 void main() {
   setUp(() {
@@ -25,7 +28,8 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      final container = ProviderContainer();
+      FakeVideoPlayerPlatform.install();
+      final container = ProviderContainer(overrides: offlineVideoOverrides);
       addTearDown(container.dispose);
       final router = container.read(appRouterProvider);
 
@@ -55,7 +59,7 @@ void main() {
       // The center kanji starts the full cycle at the Merkaba.
       await tester.tap(find.bySemanticsLabel('Sanctuary'));
       await tester.pumpAndSettle();
-      expect(find.text('Human Blueprint'), findsOneWidget);
+      expect(find.byType(MerkabaMeditationScreen), findsOneWidget);
       final cycleUri = router.routeInformationProvider.value.uri;
       expect(cycleUri.path, AppRoutes.merkaba);
       expect(AppRoutes.isCycle(cycleUri.queryParameters), isTrue);
@@ -66,7 +70,7 @@ void main() {
 
       await tester.tap(find.bySemanticsLabel('Merkaba'));
       await tester.pumpAndSettle();
-      expect(find.text('Human Blueprint'), findsOneWidget);
+      expect(find.byType(MerkabaMeditationScreen), findsOneWidget);
       await tester.tap(find.byType(HikaruBackButton));
       await tester.pumpAndSettle();
       expect(find.text('THE HARMONY GARDEN'), findsOneWidget);
@@ -88,21 +92,22 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('JADE, Balance & Harmony'));
       await tester.pumpAndSettle();
-      expect(find.text('Temple of Harmony'), findsOneWidget);
+      expect(find.text('TEMPLE OF HARMONY'), findsOneWidget);
 
       await tester.tap(find.text('Journey'));
       await tester.pumpAndSettle();
       expect(find.text('JOURNEY'), findsOneWidget);
-      expect(find.text('Temple of Harmony'), findsNothing);
+      expect(find.text('TEMPLE OF HARMONY'), findsNothing);
 
       await tester.tap(find.text('Library'));
       await tester.pumpAndSettle();
-      expect(find.text('Temple of Harmony'), findsOneWidget);
+      expect(find.text('TEMPLE OF HARMONY'), findsOneWidget);
 
-      await tester.tap(find.byType(HikaruBackButton));
+      // Library topic pages draw their own back control.
+      await tester.tap(find.bySemanticsLabel('Back to library').first);
       await tester.pumpAndSettle();
       expect(find.text('LIBRARY'), findsOneWidget);
-      expect(find.text('Temple of Harmony'), findsNothing);
+      expect(find.text('TEMPLE OF HARMONY'), findsNothing);
 
       await tester.tap(find.text('Home'));
       await tester.pumpAndSettle();

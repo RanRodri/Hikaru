@@ -9,6 +9,7 @@ import '../../../core/design_system/tokens/app_font_sizes.dart';
 import '../../../core/design_system/tokens/app_spacing.dart';
 import '../../../core/design_system/tokens/app_typography.dart';
 import '../../../l10n/app_localizations.dart';
+import '../domain/merkaba_mudra_steps.dart';
 import '../domain/merkaba_session.dart';
 import 'merkaba_painter.dart';
 import 'merkaba_texts.dart';
@@ -177,21 +178,49 @@ class MerkabaMudraTitle extends StatelessWidget {
       valueListenable: sceneIndex,
       builder: (context, index, _) {
         final scene = merkabaScenes[index.clamp(0, merkabaScenes.length - 1)];
+        final name = l10n.merkabaMudraName(scene);
+        final steps = merkabaSessionMudraSteps(
+          Localizations.localeOf(context).languageCode,
+          scene,
+        );
         return _FadeSwitch<String>(
           value: scene.mudra,
           duration: reduceMotion ? Duration.zero : fade,
           child: Semantics(
             header: true,
-            label: '${scene.mudra}. ${l10n.merkabaScenePurpose(scene)}',
+            label:
+                '$name. ${l10n.merkabaScenePurpose(scene)} ${steps.join(' ')}',
             excludeSemantics: true,
-            child: Text(
-              scene.mudra.replaceFirst(' Mudra', ''),
-              textAlign: TextAlign.center,
-              style: AppTypography.headline.copyWith(
-                color: AppColors.champagneGold.withValues(alpha: 0.88),
-                fontSize: AppFontSizes.s16,
-                letterSpacing: 4,
-                fontWeight: FontWeight.w300,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s64),
+              child: Column(
+                children: [
+                  Text(
+                    name,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    style: AppTypography.headline.copyWith(
+                      color: AppColors.champagneGold.withValues(alpha: 0.88),
+                      fontSize: AppFontSizes.s16,
+                      letterSpacing: 2.4,
+                      fontWeight: FontWeight.w300,
+                    ),
+                  ),
+                  if (steps.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.s8),
+                    Text(
+                      steps.join('\n'),
+                      textAlign: TextAlign.center,
+                      style: AppTypography.body.copyWith(
+                        color: AppColors.white.withValues(alpha: 0.82),
+                        fontSize: AppFontSizes.s11,
+                        height: 1.35,
+                        letterSpacing: 0,
+                        fontWeight: FontWeight.w300,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
           ),
@@ -437,12 +466,13 @@ class MerkabaMudraIcon extends StatelessWidget {
       valueListenable: sceneIndex,
       builder: (context, index, _) {
         final scene = merkabaScenes[index.clamp(0, merkabaScenes.length - 1)];
+        final name = l10n.merkabaMudraName(scene);
         return _FadeSwitch<String>(
           value: scene.mudra,
           duration: reduceMotion ? Duration.zero : MerkabaMudraTitle.fade,
           child: Semantics(
             image: true,
-            label: '${scene.mudra}. ${l10n.merkabaScenePurpose(scene)}',
+            label: '$name. ${l10n.merkabaScenePurpose(scene)}',
             excludeSemantics: true,
             child: Container(
               width: size,
@@ -462,7 +492,14 @@ class MerkabaMudraIcon extends StatelessWidget {
                   ),
                 ],
               ),
-              child: SvgPicture.asset(scene.mudraAsset),
+              child: SizedBox.expand(
+                child: SvgPicture.asset(
+                  scene.mudraAsset,
+                  fit: BoxFit.contain,
+                  alignment: Alignment.center,
+                  excludeFromSemantics: true,
+                ),
+              ),
             ),
           ),
         );

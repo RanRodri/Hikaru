@@ -15,6 +15,7 @@ import 'core/router/app_router.dart';
 import 'core/router/app_routes.dart';
 import 'features/auth/application/sign_out.dart';
 import 'features/auth/data/session_inactivity.dart';
+import 'features/sanctuary/application/sanctuary_time_tracker.dart';
 import 'features/massage/application/massage_video_preheat.dart';
 import 'features/massage/domain/massage_ritual.dart';
 import 'l10n/app_localizations.dart';
@@ -35,6 +36,15 @@ class _HikaruAppState extends ConsumerState<HikaruApp>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     cognitoSessionExpired.addListener(_handleSessionExpired);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final tracker = ref.read(sanctuaryTimeTrackerProvider);
+      unawaited(() async {
+        await tracker.recover();
+        if (!mounted) return;
+        tracker.attach(ref.read(appRouterProvider));
+      }());
+    });
     // Amplify's own token refreshes (API, Storage) report an expired
     // session only through the Hub.
     if (Amplify.isConfigured) {
@@ -75,6 +85,9 @@ class _HikaruAppState extends ConsumerState<HikaruApp>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    ref
+        .read(sanctuaryTimeTrackerProvider)
+        .setForeground(state == AppLifecycleState.resumed);
     switch (state) {
       case AppLifecycleState.resumed:
         _handleResumed();

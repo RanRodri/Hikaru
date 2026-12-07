@@ -12,6 +12,8 @@ import '../../../core/design_system/tokens/app_journal.dart';
 import '../../../core/design_system/tokens/app_spacing.dart';
 import '../../../core/design_system/tokens/app_typography.dart';
 import '../../../core/localization/locale_controller.dart';
+import '../../../core/localization/locale_names.dart';
+import '../../../core/localization/supported_locales.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/application/sign_out.dart';
@@ -678,26 +680,18 @@ class LanguageCard extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.s12),
           Row(
+            spacing: AppSpacing.s8,
             children: [
-              Expanded(
-                child: _LanguageOption(
-                  label: l10n.languageEnglish,
-                  selected: current == 'en',
-                  onTap: () => ref
-                      .read(localeControllerProvider.notifier)
-                      .setLocale(const Locale('en')),
+              for (final locale in supportedLocales)
+                Expanded(
+                  child: _LanguageOption(
+                    label: localeNativeName(locale),
+                    selected: current == locale.languageCode,
+                    onTap: () => ref
+                        .read(localeControllerProvider.notifier)
+                        .setLocale(locale),
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.s8),
-              Expanded(
-                child: _LanguageOption(
-                  label: l10n.languageSpanish,
-                  selected: current == 'es',
-                  onTap: () => ref
-                      .read(localeControllerProvider.notifier)
-                      .setLocale(const Locale('es')),
-                ),
-              ),
             ],
           ),
         ],

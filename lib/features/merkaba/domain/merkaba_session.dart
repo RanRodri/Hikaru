@@ -142,6 +142,13 @@ class MerkabaFrame {
   }
 }
 
+/// Index of the scene that contains [elapsed], clamped to the timeline.
+int merkabaSceneIndexAt(Duration elapsed) {
+  final index = merkabaScenes.indexOf(merkabaFrameAt(elapsed).scene);
+  if (index < 0) return 0;
+  return index;
+}
+
 MerkabaFrame merkabaFrameAt(Duration elapsed) {
   final bounded = elapsed < Duration.zero
       ? Duration.zero

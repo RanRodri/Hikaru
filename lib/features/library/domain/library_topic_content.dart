@@ -13,13 +13,29 @@ class LibraryTopicSource {
   final String content;
   final String images;
 
+  /// The English (source) content.
   String get contentAsset => 'assets/library_content/$content.json';
+
+  /// The content in [languageCode]: `<content>.<code>.json` when that
+  /// language is in [libraryContentTranslations], the English file otherwise.
+  String contentAssetFor(String languageCode) =>
+      libraryContentTranslations.contains(languageCode)
+      ? 'assets/library_content/$content.$languageCode.json'
+      : contentAsset;
 
   String imageAsset(String file) => 'assets/images/library/$images/$file';
 
   /// Key of [file] in `libraryImageSizes`.
   String sizeKey(String file) => '$images/$file';
 }
+
+/// Languages, besides English, that ship translated infographic content.
+///
+/// Each one needs a `<content>.<code>.json` next to the English file for the
+/// topics drawn as infographics in that language (see
+/// `LibraryTopicPage.usesInfographic`). The JSON keeps the English structure
+/// and only changes the text.
+const Set<String> libraryContentTranslations = {'ru'};
 
 /// Topics drawn from the client infographics, by library collection id.
 ///
@@ -29,10 +45,7 @@ class LibraryTopicSource {
 const Map<String, LibraryTopicSource> libraryTopicSources = {
   libraryMerkabaId: LibraryTopicSource(content: 'merkaba', images: 'merkaba'),
   libraryRitualsId: LibraryTopicSource(content: 'rituals', images: 'rituals'),
-  'jade': LibraryTopicSource(
-    content: 'crystal_jade',
-    images: 'crystal_jade',
-  ),
+  'jade': LibraryTopicSource(content: 'crystal_jade', images: 'crystal_jade'),
   'whiteQuartz': LibraryTopicSource(
     content: 'crystal_white_quartz',
     images: 'crystal_white_quartz',
@@ -276,12 +289,7 @@ class LibraryTopicContent {
   /// Every string the topic shows, in reading order. Used by tests to compare
   /// the screen with `content.json`.
   List<String> get allText {
-    final out = <String>[
-      ?eyebrow,
-      title,
-      ?subtitle,
-      ?tagline,
-    ];
+    final out = <String>[?eyebrow, title, ?subtitle, ?tagline];
     for (final section in sections) {
       switch (section) {
         case LibraryHeading(:final text, :final sub):
@@ -320,6 +328,50 @@ class LibraryTopicContent {
     }
     return out;
   }
+
+  /// Copies card bullets from [stepsByFile] onto items whose image file matches.
+  ///
+  /// Used for mudra how-to steps. An empty map leaves the topic unchanged.
+  /// Existing bullets are kept and the new steps follow them.
+  LibraryTopicContent withAssetSteps(Map<String, List<String>> stepsByFile) {
+    if (stepsByFile.isEmpty) return this;
+    return LibraryTopicContent(
+      id: id,
+      source: source,
+      title: title,
+      eyebrow: eyebrow,
+      subtitle: subtitle,
+      tagline: tagline,
+      hero: hero,
+      sections: [
+        for (final section in sections)
+          if (section is LibraryCards)
+            LibraryCards(section.layout, [
+              for (final item in section.items)
+                _itemWithSteps(item, stepsByFile),
+            ])
+          else
+            section,
+      ],
+    );
+  }
+}
+
+LibraryItem _itemWithSteps(
+  LibraryItem item,
+  Map<String, List<String>> stepsByFile,
+) {
+  final file = item.asset;
+  if (file == null) return item;
+  final steps = stepsByFile[file];
+  if (steps == null || steps.isEmpty) return item;
+  return LibraryItem(
+    label: item.label,
+    desc: item.desc,
+    icon: item.icon,
+    asset: item.asset,
+    bullets: [...item.bullets, ...steps],
+  );
 }
 
 LibrarySection? _section(String type, Map<String, dynamic> entry) {
@@ -384,7 +436,8 @@ List<String> _strings(Object? value) => [
 ];
 
 List<LibraryItem> _items(Object? value) => [
-  for (final item in ((value as List?) ?? const []).cast<Map<String, dynamic>>())
+  for (final item
+      in ((value as List?) ?? const []).cast<Map<String, dynamic>>())
     LibraryItem(
       label: cleanLibraryText(item['label'] as String).text,
       desc: cleanLibraryText((item['desc'] as String?) ?? '').text,

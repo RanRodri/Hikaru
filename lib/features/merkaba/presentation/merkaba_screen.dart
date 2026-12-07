@@ -26,6 +26,8 @@ import '../../journey/presentation/ritual_celebration_dialog.dart';
 import '../../journey/presentation/ritual_cycle_routes.dart';
 import '../../massage/application/massage_video_preheat.dart';
 import '../../massage/domain/massage_ritual.dart';
+import '../../sanctuary/application/sanctuary_time_tracker.dart';
+import '../../sanctuary/domain/sanctuary_clock.dart';
 import '../data/merkaba_progress_repository.dart';
 import '../data/merkaba_video_source.dart';
 import '../domain/merkaba_session.dart';
@@ -81,6 +83,7 @@ class _MerkabaMeditationScreenState
   static const Duration _maxTickStep = Duration(seconds: 1);
 
   late final Ticker _ticker;
+  late final SanctuaryTimeTracker _sanctuaryTime;
   late final MerkabaProgressRepository _progress;
   MerkabaVideoPlayback? _video;
   final MerkabaSoundscape _sound = MerkabaSoundscape();
@@ -103,6 +106,11 @@ class _MerkabaMeditationScreenState
   bool _recorded = false;
   bool _finished = false;
   bool _scrubbing = false;
+
+  /// The finger is choosing a moment, or that seek has not landed yet.
+  /// The mudra follows the clock only then. While the picture is showing,
+  /// it follows [MerkabaVideoPlayback.playbackPosition].
+  bool _holdMudraOnClock = false;
 
   /// Furthest point the member has really reached. The bar can go back to
   /// repeat a part, never past this, so every exercise is done in full.
@@ -128,17 +136,22 @@ class _MerkabaMeditationScreenState
     _elapsed = ValueNotifier(initial);
     _phase = ValueNotifier(frame.phase);
     _cycles = ValueNotifier(frame.completedCycles);
-    _sceneIndex = ValueNotifier(merkabaScenes.indexOf(frame.scene));
+    _sceneIndex = ValueNotifier(merkabaSceneIndexAt(initial));
     _remainingSeconds = ValueNotifier(_secondsLeft(initial));
     _finished = frame.isFinished;
     _sittingLength = merkabaDuration;
 
+    _sanctuaryTime = ref.read(sanctuaryTimeTrackerProvider);
+    _playing.addListener(_reportSanctuaryPlay);
     _ticker = createTicker(_handleTick);
     WidgetsBinding.instance.addObserver(this);
     ref.read(massageVideoPreheatProvider).warm(massageVideoWarmOrder);
     if (widget.replacementVisual == null) {
       final source = ref.read(merkabaVideoSourceProvider);
-      _video = ref.read(merkabaVideoPlaybackFactoryProvider)(source)..load();
+      final video = ref.read(merkabaVideoPlaybackFactoryProvider)(source)
+        ..load();
+      video.playbackPosition.addListener(_handlePlaybackMoved);
+      _video = video;
     }
     unawaited(_holdScreen());
     unawaited(_restoreResume());
@@ -218,6 +231,9 @@ class _MerkabaMeditationScreenState
     unawaited(_saveSession(completed: false));
     _ticker.dispose();
     unawaited(_sound.dispose());
+    _playing.removeListener(_reportSanctuaryPlay);
+    _sanctuaryTime.setPlaying(SanctuaryStop.merkaba, false);
+    _video?.playbackPosition.removeListener(_handlePlaybackMoved);
     _video?.dispose();
     unawaited(_releaseScreen());
     _elapsed.dispose();
@@ -277,8 +293,39 @@ class _MerkabaMeditationScreenState
       if (cue) _cuePhase(frame.phase);
     }
     _cycles.value = frame.completedCycles;
-    _sceneIndex.value = merkabaScenes.indexOf(frame.scene);
+    if (_mudraFollowsClock) _setMudraScene(next);
     _remainingSeconds.value = _secondsLeft(next);
+  }
+
+  /// The picture is missing, or the person is moving the bar. The clock is
+  /// the mudra's source only in those moments.
+  bool get _mudraFollowsClock {
+    if (_scrubbing || _holdMudraOnClock) return true;
+    return _video?.playbackPosition.value == null;
+  }
+
+  void _setMudraScene(Duration position) {
+    final index = merkabaSceneIndexAt(position);
+    if (_sceneIndex.value != index) _sceneIndex.value = index;
+  }
+
+  /// The picture moved. Keep the preview until a seek has landed on the
+  /// clock; after that the hand follows the frame that is actually showing.
+  void _handlePlaybackMoved() {
+    if (!mounted || _scrubbing) return;
+    final video = _video;
+    final shown = video?.playbackPosition.value;
+    if (video == null || shown == null) return;
+    if (_holdMudraOnClock) {
+      if (video.isSeeking) return;
+      if ((shown - _elapsed.value).abs() > merkabaVideoMaxDrift) return;
+      _holdMudraOnClock = false;
+    }
+    _setMudraScene(shown);
+  }
+
+  void _reportSanctuaryPlay() {
+    _sanctuaryTime.setPlaying(SanctuaryStop.merkaba, _playing.value);
   }
 
   void _cuePhase(BreathPhase phase, {Duration into = Duration.zero}) {
@@ -441,6 +488,7 @@ class _MerkabaMeditationScreenState
     _sittingStart = null;
     _sittingOffset = Duration.zero;
     unawaited(_progress.clearResume());
+    _holdMudraOnClock = true;
     _publish(Duration.zero, cue: false);
     setState(() => _finished = false);
     _play();
@@ -465,6 +513,7 @@ class _MerkabaMeditationScreenState
 
   void _handleSeekStart() {
     _scrubbing = true;
+    _holdMudraOnClock = true;
     _hideControls?.cancel();
     _controlsVisible.value = true;
   }

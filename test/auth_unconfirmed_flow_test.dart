@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hikaru/core/design_system/widgets/hikaru_language_button.dart';
+import 'package:hikaru/core/localization/locale_controller.dart';
+import 'package:hikaru/core/localization/supported_locales.dart';
 import 'package:hikaru/core/router/app_routes.dart';
 import 'package:hikaru/features/auth/data/auth_gateway.dart';
 import 'package:hikaru/features/auth/data/biometric_login.dart';
@@ -11,6 +14,8 @@ import 'package:hikaru/features/auth/presentation/register_screen.dart';
 import 'package:hikaru/features/auth/presentation/reset_password_screen.dart';
 import 'package:hikaru/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 void main() {
   test('detects Cognito messages that block password reset', () {
@@ -75,6 +80,65 @@ void main() {
     expect(find.text('CONFIRM ada codeJustSent=false'), findsOneWidget);
   });
 
+  testWidgets('changing language mid-register keeps the chosen birthday', (
+    tester,
+  ) async {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    await _pumpPhone(tester);
+    final auth = _FlowAuthGateway()
+      ..signUpOutcome = AuthSignUpOutcome.confirmationResume;
+    final router = GoRouter(
+      initialLocation: AppRoutes.register,
+      routes: [
+        GoRoute(
+          path: AppRoutes.register,
+          builder: (context, state) => const RegisterScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.confirmSignUp,
+          builder: (context, state) => const Text('CONFIRM'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      _app(auth: auth, router: router, followSavedLocale: true),
+    );
+    await tester.pumpAndSettle();
+
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 'ada');
+    await tester.enterText(fields.at(1), 'Ada Lovelace');
+    await tester.enterText(fields.at(2), 'ada@example.com');
+    await tester.enterText(fields.at(3), 'Secret1!');
+    await tester.tap(fields.at(4));
+    await tester.pumpAndSettle();
+    // January 5: day and month differ, so a swapped order would show.
+    await tester.tap(find.text('5').last);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    final year = DateTime.now().year - 25;
+    expect(find.text('01 / 05 / $year'), findsOneWidget);
+
+    await tester.tap(find.byType(HikaruLanguageButton));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.widgetWithText(CheckedPopupMenuItem<Locale>, 'Español'),
+    );
+    await tester.pumpAndSettle();
+
+    // Spanish shows day first, and the date itself is unchanged.
+    expect(find.text('05 / 01 / $year'), findsOneWidget);
+    final submit = find.text('COMIENZA TU VIAJE');
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+
+    expect(auth.lastBirthdate, '$year-01-05');
+  });
+
   testWidgets('register sends existing accounts to login', (tester) async {
     await _pumpPhone(tester);
     final auth = _FlowAuthGateway()
@@ -92,9 +156,7 @@ void main() {
           path: AppRoutes.login,
           builder: (context, state) {
             final query = state.uri.queryParameters;
-            return LoginScreen(
-              accountExists: AppRoutes.isAccountExists(query),
-            );
+            return LoginScreen(accountExists: AppRoutes.isAccountExists(query));
           },
         ),
       ],
@@ -108,10 +170,7 @@ void main() {
     await tester.tap(find.text('BEGIN YOUR JOURNEY'));
     await tester.pumpAndSettle();
 
-    expect(
-      find.textContaining('This account already exists'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('This account already exists'), findsOneWidget);
   });
 
   testWidgets('login opens confirmation when Cognito requires it', (
@@ -194,7 +253,13 @@ Future<void> _pumpPhone(WidgetTester tester) async {
   addTearDown(tester.view.resetDevicePixelRatio);
 }
 
-Widget _app({required AuthGateway auth, required GoRouter router}) {
+/// [followSavedLocale] makes the app follow the language picked with the
+/// globe, as `HikaruApp` does. Otherwise it stays in English.
+Widget _app({
+  required AuthGateway auth,
+  required GoRouter router,
+  bool followSavedLocale = false,
+}) {
   return ProviderScope(
     overrides: [
       authGatewayProvider.overrideWithValue(auth),
@@ -203,11 +268,15 @@ Widget _app({required AuthGateway auth, required GoRouter router}) {
         MemoryBiometricSecretStore(),
       ),
     ],
-    child: MaterialApp.router(
-      locale: const Locale('en'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      routerConfig: router,
+    child: Consumer(
+      builder: (context, ref, _) => MaterialApp.router(
+        locale: followSavedLocale
+            ? ref.watch(localeControllerProvider).value ?? defaultLocale
+            : const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
     ),
   );
 }
@@ -244,6 +313,7 @@ class _FlowAuthGateway implements AuthGateway {
   AuthRequestException? signUpError;
   AuthRequestException? signInError;
   AuthRequestException? resetError;
+  String? lastBirthdate;
 
   @override
   Future<void> signOut() async {}
@@ -276,6 +346,7 @@ class _FlowAuthGateway implements AuthGateway {
     required String name,
     String? birthdate,
   }) async {
+    lastBirthdate = birthdate;
     if (signUpError != null) throw signUpError!;
     return signUpOutcome;
   }

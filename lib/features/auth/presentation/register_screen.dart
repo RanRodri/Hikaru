@@ -40,6 +40,23 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   String? _birthdayError;
   String? _formError;
 
+  /// The chosen birthday. The text field only displays it, so changing the
+  /// language mid-form (the order of day and month differs) cannot alter it.
+  DateTime? _birthdate;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _showBirthdate();
+  }
+
+  void _showBirthdate() {
+    final date = _birthdate;
+    if (date == null) return;
+    final pattern = AppLocalizations.of(context).registerBirthdayFormat;
+    _birthdayController.text = DateFormat(pattern).format(date);
+  }
+
   @override
   void dispose() {
     _usernameController.dispose();
@@ -88,11 +105,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     );
     if (picked == null || !mounted) return;
 
-    final l10n = AppLocalizations.of(context);
     setState(() {
-      _birthdayController.text = DateFormat(
-        l10n.registerBirthdayFormat,
-      ).format(picked);
+      _birthdate = picked;
+      _showBirthdate();
       _birthdayError = null;
     });
   }
@@ -105,15 +120,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     context.go(AppRoutes.login);
   }
 
-  String? _cognitoBirthdate(String displayed, String pattern) {
-    try {
-      final date = DateFormat(pattern).parseStrict(displayed);
-      return DateFormat('yyyy-MM-dd').format(date);
-    } on FormatException {
-      return null;
-    }
-  }
-
   Future<void> _handleContinue() async {
     if (_busy) return;
     final l10n = AppLocalizations.of(context);
@@ -121,11 +127,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
     final password = _passwordController.text;
-    final birthday = _birthdayController.text.trim();
     final emailLooksValid = identityLooksValid(email) && email.contains('@');
     final usernameValid = usernameIsAllowed(username);
     final passwordValid = passwordMeetsPolicy(password);
-    final birthdate = _cognitoBirthdate(birthday, l10n.registerBirthdayFormat);
+    // Cognito expects the ISO date, whatever the display language.
+    final chosen = _birthdate;
+    final birthdate = chosen == null
+        ? null
+        : DateFormat('yyyy-MM-dd').format(chosen);
 
     setState(() {
       _formError = null;
@@ -145,7 +154,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           : passwordValid
           ? null
           : l10n.authErrorPasswordPolicy;
-      _birthdayError = birthday.isEmpty || birthdate == null
+      _birthdayError = birthdate == null
           ? l10n.registerErrorBirthdayRequired
           : null;
     });

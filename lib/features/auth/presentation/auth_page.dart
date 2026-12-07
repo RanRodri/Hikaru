@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/design_system/tokens/app_colors.dart';
 import '../../../core/design_system/tokens/app_font_sizes.dart';
+import '../../../core/design_system/widgets/hikaru_language_button.dart';
 import '../../../core/design_system/tokens/app_spacing.dart';
 import '../../../core/design_system/tokens/app_typography.dart';
 import 'auth_background.dart';
@@ -55,11 +56,25 @@ class AuthPage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: contentPadding,
-                        ),
-                        child: Column(children: content),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: Padding(
+                              padding: EdgeInsetsDirectional.only(
+                                end: AppSpacing.s16,
+                              ),
+                              child: HikaruLanguageButton(),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: contentPadding,
+                            ),
+                            child: Column(children: content),
+                          ),
+                        ],
                       ),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(

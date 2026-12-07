@@ -3,7 +3,7 @@
  "source": "src/x1.jpg",
  "chrome_note": "Original shows back arrow (left) and home icon (right) (UI chrome).",
  "conflicts": [
-  "MUDRAS: infographic lists Gyan, Apana, Prana, Dhyana, Anjali; app Merkaba session (lib/l10n/app_localizations_*.dart) uses Gyan, Vayu, Lotus, Akash, Anjali. Transcribed verbatim; client must decide which set is correct."
+  "MUDRAS: both lists are official. Temple Library: Gyan, Apana, Prana, Dhyana, Anjali. Merkaba Room: Gyan, Vayu, Lotus, Akash, Anjali."
  ],
  "sections": [
   {
@@ -137,7 +137,7 @@
   {
    "type": "heading",
    "text": "THE FIVE MUDRAS",
-   "sub": "NOTE: differs from the app session mudras (see conflicts)"
+   "sub": "NOTE: Temple Library set. The Merkaba Room uses Gyan, Vayu, Lotus, Akash and Anjali. Both lists are official."
   },
   {
    "type": "cards",
