@@ -1,6 +1,8 @@
 import 'dart:ui' as ui;
 
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -11,6 +13,53 @@ import '../../../core/design_system/tokens/app_typography.dart';
 import '../../../core/keyboard/dismiss_keyboard.dart';
 import '../../../l10n/app_localizations.dart';
 import 'face_frame.dart';
+
+/// Whether `CameraController.lockCaptureOrientation(DeviceOrientation.portraitUp)`
+/// should be called on [platform].
+///
+/// On iOS (`camera_avfoundation`), device orientation follows the raw
+/// accelerometer even when the app UI is locked to portrait, so locking
+/// capture orientation keeps the preview and capture upright when tilted.
+///
+/// On Android (`camera_android_camerax`), `CameraPreview` rotates using
+/// `lockedCaptureOrientation ?? deviceOrientation` while CameraX's
+/// `ImageReaderRotatedPreview` and `SurfaceTextureRotatedPreview` always
+/// subtract the rotation for `deviceOrientation`. Locking capture orientation
+/// on Android breaks that cancellation whenever `deviceOrientation` is not
+/// `portraitUp`, rotating the preview sideways.
+@visibleForTesting
+bool shouldLockCaptureOrientation(
+  TargetPlatform platform, {
+  bool isWeb = kIsWeb,
+}) {
+  return !isWeb && platform == TargetPlatform.iOS;
+}
+
+/// Whether the live preview needs an extra horizontal mirror transform.
+///
+/// Both `camera_avfoundation` (iOS) and `camera_android_camerax` (Android)
+/// already mirror the front camera preview natively; adding a horizontal flip
+/// on mobile un-mirrors it. Only web needs the manual flip.
+@visibleForTesting
+bool shouldMirrorFrontCameraPreview({
+  required CameraLensDirection lensDirection,
+  bool isWeb = kIsWeb,
+}) {
+  return isWeb && lensDirection == CameraLensDirection.front;
+}
+
+/// Matches `CameraPreview`'s own orientation selection so cover scaling and
+/// the face guide stay aligned with the rendered preview box.
+@visibleForTesting
+bool isCameraPreviewLandscape(CameraValue value) {
+  final orientation = value.isRecordingVideo
+      ? value.recordingOrientation
+      : (value.previewPauseOrientation ??
+          value.lockedCaptureOrientation ??
+          value.deviceOrientation);
+  return orientation == DeviceOrientation.landscapeLeft ||
+      orientation == DeviceOrientation.landscapeRight;
+}
 
 /// In-app face camera. Opens on the front lens. A face oval marks the circle
 /// that the photo keeps, and the shutter takes the picture. A swipe up still
@@ -34,6 +83,9 @@ class _FaceCameraScreenState extends State<FaceCameraScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.portraitUp,
+    ]);
     _openFrontCamera();
   }
 
@@ -49,8 +101,14 @@ class _FaceCameraScreenState extends State<FaceCameraScreen>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.inactive) {
       final controller = _controller;
-      _controller = null;
-      controller?.dispose();
+      if (controller != null) {
+        if (mounted) {
+          setState(() => _controller = null);
+        } else {
+          _controller = null;
+        }
+        controller.dispose();
+      }
       return;
     }
     if (state == AppLifecycleState.resumed) _openFrontCamera();
@@ -82,9 +140,11 @@ class _FaceCameraScreenState extends State<FaceCameraScreen>
         imageFormatGroup: ImageFormatGroup.jpeg,
       );
       await controller.initialize();
-      try {
-        await controller.lockCaptureOrientation(DeviceOrientation.portraitUp);
-      } catch (_) {}
+      if (shouldLockCaptureOrientation(defaultTargetPlatform)) {
+        try {
+          await controller.lockCaptureOrientation(DeviceOrientation.portraitUp);
+        } catch (_) {}
+      }
       if (!mounted) {
         await controller.dispose();
         return;
@@ -165,9 +225,15 @@ class _FaceCameraScreenState extends State<FaceCameraScreen>
             ),
           if (controller != null && controller.value.isInitialized)
             IgnorePointer(
-              child: FaceFrameGuide(
-                cameraAspectRatio: controller.value.aspectRatio,
-                label: l10n.mirrorCameraFrame,
+              child: ValueListenableBuilder<CameraValue>(
+                valueListenable: controller,
+                builder: (context, value, _) {
+                  return FaceFrameGuide(
+                    cameraAspectRatio: value.aspectRatio,
+                    isLandscape: isCameraPreviewLandscape(value),
+                    label: l10n.mirrorCameraFrame,
+                  );
+                },
               ),
             ),
           if (controller != null && controller.value.isInitialized)
@@ -207,26 +273,37 @@ class _CameraPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final screen = Size(constraints.maxWidth, constraints.maxHeight);
-        final scale = cameraPreviewCoverScale(
-          screen,
-          controller.value.aspectRatio,
-        );
+    return ValueListenableBuilder<CameraValue>(
+      valueListenable: controller,
+      builder: (context, value, _) {
+        final isLandscape = isCameraPreviewLandscape(value);
+        return ClipRect(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final screen = Size(constraints.maxWidth, constraints.maxHeight);
+              final scale = cameraPreviewCoverScale(
+                screen,
+                value.aspectRatio,
+                isLandscape: isLandscape,
+              );
 
-        Widget preview = Transform.scale(
-          scale: scale,
-          child: Center(child: CameraPreview(controller)),
+              Widget preview = Transform.scale(
+                scale: scale,
+                child: Center(child: CameraPreview(controller)),
+              );
+              if (shouldMirrorFrontCameraPreview(
+                lensDirection: controller.description.lensDirection,
+              )) {
+                preview = Transform(
+                  alignment: Alignment.center,
+                  transform: Matrix4.diagonal3Values(-1, 1, 1),
+                  child: preview,
+                );
+              }
+              return preview;
+            },
+          ),
         );
-        if (controller.description.lensDirection == CameraLensDirection.front) {
-          preview = Transform(
-            alignment: Alignment.center,
-            transform: Matrix4.diagonal3Values(-1, 1, 1),
-            child: preview,
-          );
-        }
-        return preview;
       },
     );
   }

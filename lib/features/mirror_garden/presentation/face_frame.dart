@@ -9,12 +9,25 @@ import '../../../core/design_system/tokens/app_typography.dart';
 /// Where the full camera image is painted when the preview covers [screen].
 ///
 /// [cameraAspectRatio] is `previewSize.width / previewSize.height`. The
-/// preview widget is shown in portrait, then scaled from the center until it
-/// covers the screen. The same rect is the framing guide, so the oval sits on
-/// the picture the person actually sees.
-Rect cameraPreviewImageRect(Size screen, double cameraAspectRatio) {
-  final layout = _previewLayoutSize(screen, cameraAspectRatio);
-  final scale = cameraPreviewCoverScale(screen, cameraAspectRatio);
+/// preview widget is shown in portrait (or landscape when [isLandscape] is
+/// true), then scaled from the center until it covers the screen. The same
+/// rect is the framing guide, so the oval sits on the picture the person
+/// actually sees.
+Rect cameraPreviewImageRect(
+  Size screen,
+  double cameraAspectRatio, {
+  bool isLandscape = false,
+}) {
+  final layout = _previewLayoutSize(
+    screen,
+    cameraAspectRatio,
+    isLandscape: isLandscape,
+  );
+  final scale = cameraPreviewCoverScale(
+    screen,
+    cameraAspectRatio,
+    isLandscape: isLandscape,
+  );
   return Rect.fromCenter(
     center: screen.center(Offset.zero),
     width: layout.width * scale,
@@ -22,17 +35,38 @@ Rect cameraPreviewImageRect(Size screen, double cameraAspectRatio) {
   );
 }
 
-/// Scale applied to the portrait preview so it covers [screen].
-double cameraPreviewCoverScale(Size screen, double cameraAspectRatio) {
-  final layout = _previewLayoutSize(screen, cameraAspectRatio);
-  if (layout.width == 0) return 1;
-  var scale = screen.width / screen.height * cameraAspectRatio;
-  if (scale < 1) scale = 1 / scale;
-  return scale;
+/// Scale applied to the preview so it covers [screen] without distortion.
+double cameraPreviewCoverScale(
+  Size screen,
+  double cameraAspectRatio, {
+  bool isLandscape = false,
+}) {
+  if (screen.isEmpty ||
+      !cameraAspectRatio.isFinite ||
+      cameraAspectRatio <= 0) {
+    return 1;
+  }
+  final layout = _previewLayoutSize(
+    screen,
+    cameraAspectRatio,
+    isLandscape: isLandscape,
+  );
+  if (layout.width <= 0 || layout.height <= 0) return 1;
+  return math.max(screen.width / layout.width, screen.height / layout.height);
 }
 
-Size _previewLayoutSize(Size screen, double cameraAspectRatio) {
-  final widgetAspect = 1 / cameraAspectRatio;
+Size _previewLayoutSize(
+  Size screen,
+  double cameraAspectRatio, {
+  bool isLandscape = false,
+}) {
+  if (screen.isEmpty ||
+      !cameraAspectRatio.isFinite ||
+      cameraAspectRatio <= 0) {
+    return screen;
+  }
+  final widgetAspect =
+      isLandscape ? cameraAspectRatio : 1 / cameraAspectRatio;
   var layoutWidth = screen.width;
   var layoutHeight = layoutWidth / widgetAspect;
   if (layoutHeight > screen.height) {
@@ -63,10 +97,12 @@ class FaceFrameGuide extends StatelessWidget {
     super.key,
     required this.cameraAspectRatio,
     required this.label,
+    this.isLandscape = false,
   });
 
   final double cameraAspectRatio;
   final String label;
+  final bool isLandscape;
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +110,11 @@ class FaceFrameGuide extends StatelessWidget {
       builder: (context, constraints) {
         final screen = Size(constraints.maxWidth, constraints.maxHeight);
         final crop = keptFaceCircle(
-          cameraPreviewImageRect(screen, cameraAspectRatio),
+          cameraPreviewImageRect(
+            screen,
+            cameraAspectRatio,
+            isLandscape: isLandscape,
+          ),
         );
         final oval = faceOvalRect(crop);
         return Semantics(
