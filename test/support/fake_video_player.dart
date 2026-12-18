@@ -29,7 +29,7 @@ class FakeVideoPlayerPlatform extends VideoPlayerPlatform {
     );
     VideoPlayerPlatform.instance = fake;
     return fake;
-  }
+  
 
   @override
   Future<void> init() async {}
