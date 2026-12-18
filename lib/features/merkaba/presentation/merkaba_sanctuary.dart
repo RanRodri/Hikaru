@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/design_system/tokens/app_colors.dart';
 import '../../../core/design_system/tokens/app_font_sizes.dart';
@@ -445,8 +444,9 @@ class MerkabaBreathPanel extends StatelessWidget {
   }
 }
 
-/// The hand position of the current scene, as a gold line icon in a soft
-/// ring. Cross-fades when the scene changes, like the mudra title.
+/// The hand position of the current scene, as the same Temple Library mudra
+/// icon in a gold ring. Cross-fades when the scene changes, like the mudra
+/// title.
 class MerkabaMudraIcon extends StatelessWidget {
   const MerkabaMudraIcon({
     super.key,
@@ -477,7 +477,7 @@ class MerkabaMudraIcon extends StatelessWidget {
             child: Container(
               width: size,
               height: size,
-              padding: const EdgeInsets.all(AppSpacing.s10),
+              clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: AppColors.champagneGold.withValues(alpha: 0.08),
@@ -493,9 +493,9 @@ class MerkabaMudraIcon extends StatelessWidget {
                 ],
               ),
               child: SizedBox.expand(
-                child: SvgPicture.asset(
+                child: Image.asset(
                   scene.mudraAsset,
-                  fit: BoxFit.contain,
+                  fit: BoxFit.cover,
                   alignment: Alignment.center,
                   excludeFromSemantics: true,
                 ),

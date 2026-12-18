@@ -2791,31 +2791,31 @@ abstract class AppLocalizations {
   /// No description provided for @libraryMerkabaScene1.
   ///
   /// In en, this message translates to:
-  /// **'0:00–0:40 Human Blueprint. A figure of light with a pulsing heart traces the five-pointed star. Gyan Mudra. Presence and awareness.'**
+  /// **'0:00–0:40 Human Blueprint. A figure of light with a pulsing heart traces the five-pointed star. Gyan Mudra. Wisdom.'**
   String get libraryMerkabaScene1;
 
   /// No description provided for @libraryMerkabaScene2.
   ///
   /// In en, this message translates to:
-  /// **'0:40–1:30 Air Becomes the Vehicle. The star dissolves into ribbons of air that spiral with the breath. Vayu Mudra. Air, movement, and breath.'**
+  /// **'0:40–1:30 Air Becomes the Vehicle. The star dissolves into ribbons of air that spiral with the breath. Apana Mudra. Release.'**
   String get libraryMerkabaScene2;
 
   /// No description provided for @libraryMerkabaScene3.
   ///
   /// In en, this message translates to:
-  /// **'1:30–3:40 Breath Builds the Merkaba. The two interlocking tetrahedra are drawn edge by edge around the body. Lotus Mudra. Receiving and expansion.'**
+  /// **'1:30–3:40 Breath Builds the Merkaba. The two interlocking tetrahedra are drawn edge by edge around the body. Prana Mudra. Vitality.'**
   String get libraryMerkabaScene3;
 
   /// No description provided for @libraryMerkabaScene4.
   ///
   /// In en, this message translates to:
-  /// **'3:40–4:30 Expansion Through Coherence. The triangles counter-rotate and the field expands with heart coherence. Akash Mudra. Spaciousness and consciousness.'**
+  /// **'3:40–4:30 Expansion Through Coherence. The triangles counter-rotate and the field expands with heart coherence. Dhyana Mudra. Meditation.'**
   String get libraryMerkabaScene4;
 
   /// No description provided for @libraryMerkabaScene5.
   ///
   /// In en, this message translates to:
-  /// **'4:30–5:00 The Heart Blossoms. The Merkaba slows, its lines soften and bloom into the Anahata heart mandala. Anjali. Integration and gratitude.'**
+  /// **'4:30–5:00 The Heart Blossoms. The Merkaba slows, its lines soften and bloom into the Anahata heart mandala. Anjali. Connection.'**
   String get libraryMerkabaScene5;
 
   /// No description provided for @libraryMerkabaCues.
@@ -2989,7 +2989,7 @@ abstract class AppLocalizations {
   /// No description provided for @merkabaScene1Purpose.
   ///
   /// In en, this message translates to:
-  /// **'Presence and awareness'**
+  /// **'Wisdom'**
   String get merkabaScene1Purpose;
 
   /// No description provided for @merkabaScene2Title.
@@ -3001,7 +3001,7 @@ abstract class AppLocalizations {
   /// No description provided for @merkabaScene2Purpose.
   ///
   /// In en, this message translates to:
-  /// **'Air, movement, and breath'**
+  /// **'Release'**
   String get merkabaScene2Purpose;
 
   /// No description provided for @merkabaScene3Title.
@@ -3013,7 +3013,7 @@ abstract class AppLocalizations {
   /// No description provided for @merkabaScene3Purpose.
   ///
   /// In en, this message translates to:
-  /// **'Receiving and expansion'**
+  /// **'Vitality'**
   String get merkabaScene3Purpose;
 
   /// No description provided for @merkabaScene4Title.
@@ -3025,7 +3025,7 @@ abstract class AppLocalizations {
   /// No description provided for @merkabaScene4Purpose.
   ///
   /// In en, this message translates to:
-  /// **'Spaciousness and consciousness'**
+  /// **'Meditation'**
   String get merkabaScene4Purpose;
 
   /// No description provided for @merkabaScene5Title.
@@ -3037,7 +3037,7 @@ abstract class AppLocalizations {
   /// No description provided for @merkabaScene5Purpose.
   ///
   /// In en, this message translates to:
-  /// **'Integration and gratitude'**
+  /// **'Connection'**
   String get merkabaScene5Purpose;
 
   /// Mudra shown from 0:00 to 0:40. Same name as in libraryMerkabaScene1.
@@ -3049,19 +3049,19 @@ abstract class AppLocalizations {
   /// Mudra shown from 0:40 to 1:30. Same name as in libraryMerkabaScene2.
   ///
   /// In en, this message translates to:
-  /// **'Vayu Mudra'**
+  /// **'Apana Mudra'**
   String get merkabaMudra2Name;
 
   /// Mudra shown from 1:30 to 3:40. Same name as in libraryMerkabaScene3.
   ///
   /// In en, this message translates to:
-  /// **'Lotus Mudra'**
+  /// **'Prana Mudra'**
   String get merkabaMudra3Name;
 
   /// Mudra shown from 3:40 to 4:30. Same name as in libraryMerkabaScene4.
   ///
   /// In en, this message translates to:
-  /// **'Akash Mudra'**
+  /// **'Dhyana Mudra'**
   String get merkabaMudra4Name;
 
   /// Mudra shown from 4:30 to 5:00. Same name as in libraryMerkabaScene5.

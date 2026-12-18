@@ -15,16 +15,20 @@ class MerkabaScene {
   final Duration start;
   final Duration end;
 
-  /// Line icon for this scene. One mudra stays up for the whole scene.
+  /// Temple Library mudra icon for this scene. One mudra stays up for the
+  /// whole scene.
   String get mudraAsset => switch (mudra) {
-    'Gyan Mudra' => 'assets/images/mudras/gyan.svg',
-    'Vayu Mudra' => 'assets/images/mudras/vayu.svg',
-    'Lotus Mudra' => 'assets/images/mudras/lotus.svg',
-    'Akash Mudra' => 'assets/images/mudras/akash.svg',
-    'Anjali' => 'assets/images/mudras/anjali.svg',
-    _ => 'assets/images/mudras/gyan.svg',
+    'Gyan Mudra' => '${_libraryMudraArt}mudra_gyan.webp',
+    'Apana Mudra' => '${_libraryMudraArt}mudra_apana.webp',
+    'Prana Mudra' => '${_libraryMudraArt}mudra_prana.webp',
+    'Dhyana Mudra' => '${_libraryMudraArt}mudra_dhyana.webp',
+    'Anjali' => '${_libraryMudraArt}mudra_anjali.webp',
+    _ => '${_libraryMudraArt}mudra_gyan.webp',
   };
 }
+
+/// Same mudra artwork the Temple Library guide shows.
+const String _libraryMudraArt = 'assets/images/library/merkaba/';
 
 const Duration merkabaDuration = Duration(minutes: 5);
 const Duration breathInhale = Duration(seconds: 4);
@@ -36,40 +40,41 @@ const Duration breathCycle = Duration(seconds: 14);
 final int merkabaTotalBreaths =
     merkabaDuration.inMilliseconds ~/ breathCycle.inMilliseconds;
 
-/// Official Merkaba Room timeline (corrected): five scenes.
+/// Official Merkaba Room timeline: five scenes, with the same five mudras
+/// as the Temple Library guide (Gyan, Apana, Prana, Dhyana, Anjali).
 const List<MerkabaScene> merkabaScenes = [
   MerkabaScene(
     title: 'Human Blueprint',
     mudra: 'Gyan Mudra',
-    mudraPurpose: 'Presence and awareness',
+    mudraPurpose: 'Wisdom',
     start: Duration.zero,
     end: Duration(seconds: 40),
   ),
   MerkabaScene(
     title: 'Air Becomes the Vehicle',
-    mudra: 'Vayu Mudra',
-    mudraPurpose: 'Air, movement, and breath',
+    mudra: 'Apana Mudra',
+    mudraPurpose: 'Release',
     start: Duration(seconds: 40),
     end: Duration(seconds: 90),
   ),
   MerkabaScene(
     title: 'Breath Builds the Merkaba',
-    mudra: 'Lotus Mudra',
-    mudraPurpose: 'Receiving and expansion',
+    mudra: 'Prana Mudra',
+    mudraPurpose: 'Vitality',
     start: Duration(seconds: 90),
     end: Duration(seconds: 220),
   ),
   MerkabaScene(
     title: 'Expansion Through Coherence',
-    mudra: 'Akash Mudra',
-    mudraPurpose: 'Spaciousness and consciousness',
+    mudra: 'Dhyana Mudra',
+    mudraPurpose: 'Meditation',
     start: Duration(seconds: 220),
     end: Duration(seconds: 270),
   ),
   MerkabaScene(
     title: 'The Heart Blossoms',
     mudra: 'Anjali',
-    mudraPurpose: 'Integration and gratitude',
+    mudraPurpose: 'Connection',
     start: Duration(seconds: 270),
     end: merkabaDuration,
   ),

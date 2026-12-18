@@ -1705,23 +1705,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libraryMerkabaScene1 =>
-      '0:00–0:40 Human Blueprint. A figure of light with a pulsing heart traces the five-pointed star. Gyan Mudra. Presence and awareness.';
+      '0:00–0:40 Human Blueprint. A figure of light with a pulsing heart traces the five-pointed star. Gyan Mudra. Wisdom.';
 
   @override
   String get libraryMerkabaScene2 =>
-      '0:40–1:30 Air Becomes the Vehicle. The star dissolves into ribbons of air that spiral with the breath. Vayu Mudra. Air, movement, and breath.';
+      '0:40–1:30 Air Becomes the Vehicle. The star dissolves into ribbons of air that spiral with the breath. Apana Mudra. Release.';
 
   @override
   String get libraryMerkabaScene3 =>
-      '1:30–3:40 Breath Builds the Merkaba. The two interlocking tetrahedra are drawn edge by edge around the body. Lotus Mudra. Receiving and expansion.';
+      '1:30–3:40 Breath Builds the Merkaba. The two interlocking tetrahedra are drawn edge by edge around the body. Prana Mudra. Vitality.';
 
   @override
   String get libraryMerkabaScene4 =>
-      '3:40–4:30 Expansion Through Coherence. The triangles counter-rotate and the field expands with heart coherence. Akash Mudra. Spaciousness and consciousness.';
+      '3:40–4:30 Expansion Through Coherence. The triangles counter-rotate and the field expands with heart coherence. Dhyana Mudra. Meditation.';
 
   @override
   String get libraryMerkabaScene5 =>
-      '4:30–5:00 The Heart Blossoms. The Merkaba slows, its lines soften and bloom into the Anahata heart mandala. Anjali. Integration and gratitude.';
+      '4:30–5:00 The Heart Blossoms. The Merkaba slows, its lines soften and bloom into the Anahata heart mandala. Anjali. Connection.';
 
   @override
   String get libraryMerkabaCues =>
@@ -1840,43 +1840,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get merkabaScene1Title => 'Human Blueprint';
 
   @override
-  String get merkabaScene1Purpose => 'Presence and awareness';
+  String get merkabaScene1Purpose => 'Wisdom';
 
   @override
   String get merkabaScene2Title => 'Air Becomes the Vehicle';
 
   @override
-  String get merkabaScene2Purpose => 'Air, movement, and breath';
+  String get merkabaScene2Purpose => 'Release';
 
   @override
   String get merkabaScene3Title => 'Breath Builds the Merkaba';
 
   @override
-  String get merkabaScene3Purpose => 'Receiving and expansion';
+  String get merkabaScene3Purpose => 'Vitality';
 
   @override
   String get merkabaScene4Title => 'Expansion Through Coherence';
 
   @override
-  String get merkabaScene4Purpose => 'Spaciousness and consciousness';
+  String get merkabaScene4Purpose => 'Meditation';
 
   @override
   String get merkabaScene5Title => 'The Heart Blossoms';
 
   @override
-  String get merkabaScene5Purpose => 'Integration and gratitude';
+  String get merkabaScene5Purpose => 'Connection';
 
   @override
   String get merkabaMudra1Name => 'Gyan Mudra';
 
   @override
-  String get merkabaMudra2Name => 'Vayu Mudra';
+  String get merkabaMudra2Name => 'Apana Mudra';
 
   @override
-  String get merkabaMudra3Name => 'Lotus Mudra';
+  String get merkabaMudra3Name => 'Prana Mudra';
 
   @override
-  String get merkabaMudra4Name => 'Akash Mudra';
+  String get merkabaMudra4Name => 'Dhyana Mudra';
 
   @override
   String get merkabaMudra5Name => 'Anjali';

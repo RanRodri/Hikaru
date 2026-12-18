@@ -1721,23 +1721,23 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get libraryMerkabaScene1 =>
-      '0:00–0:40 El Plano Humano. Una figura de luz con un corazón que late traza la estrella de cinco puntas. Gyan Mudra. Presencia y conciencia.';
+      '0:00–0:40 El Plano Humano. Una figura de luz con un corazón que late traza la estrella de cinco puntas. Gyan Mudra. Sabiduría.';
 
   @override
   String get libraryMerkabaScene2 =>
-      '0:40–1:30 El Aire Se Vuelve el Vehículo. La estrella se disuelve en cintas de aire que giran en espiral con la respiración. Vayu Mudra. Aire, movimiento y respiración.';
+      '0:40–1:30 El Aire Se Vuelve el Vehículo. La estrella se disuelve en cintas de aire que giran en espiral con la respiración. Apana Mudra. Liberación.';
 
   @override
   String get libraryMerkabaScene3 =>
-      '1:30–3:40 La Respiración Construye el Merkaba. Los dos tetraedros entrelazados se dibujan arista por arista alrededor del cuerpo. Lotus Mudra. Recibir y expandirse.';
+      '1:30–3:40 La Respiración Construye el Merkaba. Los dos tetraedros entrelazados se dibujan arista por arista alrededor del cuerpo. Prana Mudra. Vitalidad.';
 
   @override
   String get libraryMerkabaScene4 =>
-      '3:40–4:30 Expansión a Través de la Coherencia. Los triángulos giran en sentidos opuestos y el campo se expande con la coherencia del corazón. Akash Mudra. Amplitud y conciencia.';
+      '3:40–4:30 Expansión a Través de la Coherencia. Los triángulos giran en sentidos opuestos y el campo se expande con la coherencia del corazón. Dhyana Mudra. Meditación.';
 
   @override
   String get libraryMerkabaScene5 =>
-      '4:30–5:00 El Corazón Florece. El Merkaba se ralentiza, sus líneas se suavizan y florecen en el mandala del corazón Anahata. Anjali. Integración y gratitud.';
+      '4:30–5:00 El Corazón Florece. El Merkaba se ralentiza, sus líneas se suavizan y florecen en el mandala del corazón Anahata. Anjali. Conexión.';
 
   @override
   String get libraryMerkabaCues =>
@@ -1856,43 +1856,43 @@ class AppLocalizationsEs extends AppLocalizations {
   String get merkabaScene1Title => 'El Plano Humano';
 
   @override
-  String get merkabaScene1Purpose => 'Presencia y conciencia';
+  String get merkabaScene1Purpose => 'Sabiduría';
 
   @override
   String get merkabaScene2Title => 'El Aire Se Vuelve el Vehículo';
 
   @override
-  String get merkabaScene2Purpose => 'Aire, movimiento y respiración';
+  String get merkabaScene2Purpose => 'Liberación';
 
   @override
   String get merkabaScene3Title => 'La Respiración Construye el Merkaba';
 
   @override
-  String get merkabaScene3Purpose => 'Recibir y expandirse';
+  String get merkabaScene3Purpose => 'Vitalidad';
 
   @override
   String get merkabaScene4Title => 'Expansión a Través de la Coherencia';
 
   @override
-  String get merkabaScene4Purpose => 'Amplitud y conciencia';
+  String get merkabaScene4Purpose => 'Meditación';
 
   @override
   String get merkabaScene5Title => 'El Corazón Florece';
 
   @override
-  String get merkabaScene5Purpose => 'Integración y gratitud';
+  String get merkabaScene5Purpose => 'Conexión';
 
   @override
   String get merkabaMudra1Name => 'Gyan Mudra';
 
   @override
-  String get merkabaMudra2Name => 'Vayu Mudra';
+  String get merkabaMudra2Name => 'Apana Mudra';
 
   @override
-  String get merkabaMudra3Name => 'Lotus Mudra';
+  String get merkabaMudra3Name => 'Prana Mudra';
 
   @override
-  String get merkabaMudra4Name => 'Akash Mudra';
+  String get merkabaMudra4Name => 'Dhyana Mudra';
 
   @override
   String get merkabaMudra5Name => 'Anjali';

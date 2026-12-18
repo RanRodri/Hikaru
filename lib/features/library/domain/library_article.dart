@@ -82,16 +82,16 @@ final LibraryArticle _merkaba = LibraryArticle(
       'Scenes',
       [
         '0:00–0:40 Human Blueprint. A figure of light with a pulsing heart '
-            'traces the five-pointed star. Gyan Mudra. Presence and awareness.',
+            'traces the five-pointed star. Gyan Mudra. Wisdom.',
         '0:40–1:30 Air Becomes the Vehicle. The star dissolves into ribbons of '
-            'air that spiral with the breath. Vayu Mudra. Air, movement, and breath.',
+            'air that spiral with the breath. Apana Mudra. Release.',
         '1:30–3:40 Breath Builds the Merkaba. The two interlocking tetrahedra '
-            'are drawn edge by edge around the body. Lotus Mudra. Receiving and expansion.',
+            'are drawn edge by edge around the body. Prana Mudra. Vitality.',
         '3:40–4:30 Expansion Through Coherence. The triangles counter-rotate '
-            'and the field expands with heart coherence. Akash Mudra. '
-            'Spaciousness and consciousness.',
+            'and the field expands with heart coherence. Dhyana Mudra. '
+            'Meditation.',
         '4:30–5:00 The Heart Blossoms. The Merkaba slows, its lines soften and '
-            'bloom into the Anahata heart mandala. Anjali. Integration and gratitude.',
+            'bloom into the Anahata heart mandala. Anjali. Connection.',
       ].join('\n'),
     ),
     const LibraryBlock(

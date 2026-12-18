@@ -3,7 +3,7 @@
  "source": "src/x1.jpg",
  "chrome_note": "Original shows back arrow (left) and home icon (right) (UI chrome).",
  "conflicts": [
-  "MUDRAS: both lists are official. Temple Library: Gyan, Apana, Prana, Dhyana, Anjali. Merkaba Room: Gyan, Vayu, Lotus, Akash, Anjali."
+  "MUDRAS: the Temple Library and the Merkaba Room use the same five mudras: Gyan, Apana, Prana, Dhyana, Anjali."
  ],
  "sections": [
   {
@@ -137,7 +137,7 @@
   {
    "type": "heading",
    "text": "THE FIVE MUDRAS",
-   "sub": "NOTE: Temple Library set. The Merkaba Room uses Gyan, Vayu, Lotus, Akash and Anjali. Both lists are official."
+   "sub": "NOTE: Temple Library set, also used by the Merkaba Room."
   },
   {
    "type": "cards",

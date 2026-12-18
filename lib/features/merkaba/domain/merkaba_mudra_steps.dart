@@ -2,9 +2,8 @@ import 'merkaba_session.dart';
 
 /// How to form a mudra, in the words supplied for that language.
 ///
-/// Temple Library uses Gyan, Apana, Prana, Dhyana and Anjali.
-/// The Merkaba Room uses Gyan, Vayu, Lotus, Akash and Anjali.
-/// Both lists are official. The text is copied as given.
+/// The Temple Library and the Merkaba Room use the same five mudras:
+/// Gyan, Apana, Prana, Dhyana and Anjali. The text is copied as given.
 String? merkabaMudraHowTo(String languageCode, String id) {
   final table = switch (languageCode) {
     'es' => _es,
@@ -18,9 +17,9 @@ String? merkabaMudraHowTo(String languageCode, String id) {
 List<String> merkabaSessionMudraSteps(String languageCode, MerkabaScene scene) {
   final id = switch (scene.mudra) {
     'Gyan Mudra' => 'gyan',
-    'Vayu Mudra' => 'vayu',
-    'Lotus Mudra' => 'lotus',
-    'Akash Mudra' => 'akash',
+    'Apana Mudra' => 'apana',
+    'Prana Mudra' => 'prana',
+    'Dhyana Mudra' => 'dhyana',
     'Anjali' => 'anjali',
     _ => null,
   };

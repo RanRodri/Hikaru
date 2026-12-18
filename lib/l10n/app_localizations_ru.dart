@@ -1722,23 +1722,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get libraryMerkabaScene1 =>
-      '0:00–0:40 Человеческий чертёж. Фигура из света с пульсирующим сердцем прочерчивает пятиконечную звезду. Гьян-мудра. Присутствие и осознанность.';
+      '0:00–0:40 Человеческий чертёж. Фигура из света с пульсирующим сердцем прочерчивает пятиконечную звезду. Гьян-мудра. Мудрость.';
 
   @override
   String get libraryMerkabaScene2 =>
-      '0:40–1:30 Воздух становится средством. Звезда растворяется в лентах воздуха, закручивающихся в такт дыханию. Вайю-мудра. Воздух, движение и дыхание.';
+      '0:40–1:30 Воздух становится средством. Звезда растворяется в лентах воздуха, закручивающихся в такт дыханию. Апана-мудра. Освобождение.';
 
   @override
   String get libraryMerkabaScene3 =>
-      '1:30–3:40 Дыхание строит Меркабу. Два переплетённых тетраэдра прорисовываются грань за гранью вокруг тела. Мудра лотоса. Принятие и расширение.';
+      '1:30–3:40 Дыхание строит Меркабу. Два переплетённых тетраэдра прорисовываются грань за гранью вокруг тела. Прана-мудра. Жизненная сила.';
 
   @override
   String get libraryMerkabaScene4 =>
-      '3:40–4:30 Расширение через когерентность. Треугольники вращаются навстречу друг другу, и поле расширяется вместе с когерентностью сердца. Акаш-мудра. Простор и сознание.';
+      '3:40–4:30 Расширение через когерентность. Треугольники вращаются навстречу друг другу, и поле расширяется вместе с когерентностью сердца. Дхьяна-мудра. Медитация.';
 
   @override
   String get libraryMerkabaScene5 =>
-      '4:30–5:00 Сердце расцветает. Меркаба замедляется, её линии смягчаются и раскрываются в мандалу сердца Анахата. Анджали. Интеграция и благодарность.';
+      '4:30–5:00 Сердце расцветает. Меркаба замедляется, её линии смягчаются и раскрываются в мандалу сердца Анахата. Анджали. Связь.';
 
   @override
   String get libraryMerkabaCues =>
@@ -1859,43 +1859,43 @@ class AppLocalizationsRu extends AppLocalizations {
   String get merkabaScene1Title => 'Человеческий чертёж';
 
   @override
-  String get merkabaScene1Purpose => 'Присутствие и осознанность';
+  String get merkabaScene1Purpose => 'Мудрость';
 
   @override
   String get merkabaScene2Title => 'Воздух становится средством';
 
   @override
-  String get merkabaScene2Purpose => 'Воздух, движение и дыхание';
+  String get merkabaScene2Purpose => 'Освобождение';
 
   @override
   String get merkabaScene3Title => 'Дыхание строит Меркабу';
 
   @override
-  String get merkabaScene3Purpose => 'Принятие и расширение';
+  String get merkabaScene3Purpose => 'Жизненная сила';
 
   @override
   String get merkabaScene4Title => 'Расширение через когерентность';
 
   @override
-  String get merkabaScene4Purpose => 'Простор и сознание';
+  String get merkabaScene4Purpose => 'Медитация';
 
   @override
   String get merkabaScene5Title => 'Сердце расцветает';
 
   @override
-  String get merkabaScene5Purpose => 'Интеграция и благодарность';
+  String get merkabaScene5Purpose => 'Связь';
 
   @override
   String get merkabaMudra1Name => 'Гьян-мудра';
 
   @override
-  String get merkabaMudra2Name => 'Вайю-мудра';
+  String get merkabaMudra2Name => 'Апана-мудра';
 
   @override
-  String get merkabaMudra3Name => 'Мудра лотоса';
+  String get merkabaMudra3Name => 'Прана-мудра';
 
   @override
-  String get merkabaMudra4Name => 'Акаш-мудра';
+  String get merkabaMudra4Name => 'Дхьяна-мудра';
 
   @override
   String get merkabaMudra5Name => 'Анджали';

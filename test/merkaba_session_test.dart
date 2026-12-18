@@ -119,22 +119,22 @@ void main() {
   test('session how-to is the supplied text for the five mudras', () {
     expect(merkabaScenes.map((scene) => scene.mudra), [
       'Gyan Mudra',
-      'Vayu Mudra',
-      'Lotus Mudra',
-      'Akash Mudra',
+      'Apana Mudra',
+      'Prana Mudra',
+      'Dhyana Mudra',
       'Anjali',
     ]);
     expect(
       merkabaSessionMudraSteps('en', merkabaScenes[2]).single,
-      lotusHowToEn,
+      pranaHowToEn,
     );
     expect(
       merkabaSessionMudraSteps('es', merkabaScenes[1]).single,
-      vayuHowToEs,
+      apanaHowToEs,
     );
     expect(
       merkabaSessionMudraSteps('ru', merkabaScenes[3]).single,
-      akashHowToRu,
+      dhyanaHowToRu,
     );
   });
 
@@ -143,10 +143,10 @@ void main() {
         merkabaFrameAt(Duration(seconds: seconds)).scene.mudra;
     expect(mudraAt(0), 'Gyan Mudra');
     expect(mudraAt(39), 'Gyan Mudra');
-    expect(mudraAt(40), 'Vayu Mudra');
-    expect(mudraAt(90), 'Lotus Mudra');
-    expect(mudraAt(219), 'Lotus Mudra');
-    expect(mudraAt(220), 'Akash Mudra');
+    expect(mudraAt(40), 'Apana Mudra');
+    expect(mudraAt(90), 'Prana Mudra');
+    expect(mudraAt(219), 'Prana Mudra');
+    expect(mudraAt(220), 'Dhyana Mudra');
     expect(mudraAt(270), 'Anjali');
     expect(merkabaFrameAt(merkabaDuration).isFinished, isTrue);
   });
@@ -171,8 +171,8 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Lotus Mudra'), findsOneWidget);
-    expect(find.text(lotusHowToEn), findsOneWidget);
+    expect(find.text('Prana Mudra'), findsOneWidget);
+    expect(find.text(pranaHowToEn), findsOneWidget);
     expect(find.text('Inhale'), findsOneWidget);
     expect(find.text('11 / 21'), findsOneWidget);
     expect(find.text('02:26'), findsOneWidget);
@@ -239,15 +239,15 @@ void main() {
     );
     await tester.pump();
 
-    // No picture yet: the clock (1:40, Lotus) still names the mudra.
-    expect(find.text('Lotus Mudra'), findsOneWidget);
+    // No picture yet: the clock (1:40, Prana) still names the mudra.
+    expect(find.text('Prana Mudra'), findsOneWidget);
     expect(find.text('03:20'), findsOneWidget);
 
     video.playbackPosition.show(Duration.zero);
     await tester.pump();
 
     expect(find.text('Gyan Mudra'), findsOneWidget);
-    expect(find.text('Lotus Mudra'), findsNothing);
+    expect(find.text('Prana Mudra'), findsNothing);
     // The breath clock did not move with the picture.
     expect(find.text('03:20'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
@@ -269,7 +269,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Мудра лотоса'), findsOneWidget);
+    expect(find.text('Прана-мудра'), findsOneWidget);
   });
 
   test('mudra titles repeat the names already in the scene copy', () async {
