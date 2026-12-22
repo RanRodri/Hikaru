@@ -355,7 +355,17 @@ class _CrystalResonanceScreenState extends ConsumerState<CrystalResonanceScreen>
   void _handlePlayerStateChanged(PlayerState playerState) {
     if (!mounted || _isAudioUnavailable || !_projecting) return;
     final playing = playerState == PlayerState.playing;
-    if (!playing && !_followPlayerPause) return;
+    if (!playing && !_followPlayerPause) {
+      // The system paused or stopped the player (screen off, app in the
+      // background, audio focus taken) while the member did not. Start it
+      // again so the frequency keeps sounding.
+      if (_isPlaying &&
+          (playerState == PlayerState.paused ||
+              playerState == PlayerState.stopped)) {
+        unawaited(_resumeAfterSystemPause(_playbackToken));
+      }
+      return;
+    }
     setState(() => _isPlaying = playing);
     _reportSanctuaryPlay();
   }
@@ -401,6 +411,24 @@ class _CrystalResonanceScreenState extends ConsumerState<CrystalResonanceScreen>
       await _player.setAudioContext(_backgroundContext);
     } catch (error, stackTrace) {
       reportAudioFailure('Cymatic background', error, stackTrace);
+    }
+  }
+
+  Future<void> _resumeAfterSystemPause(int token) async {
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    if (!mounted ||
+        token != _playbackToken ||
+        !_projecting ||
+        !_isPlaying ||
+        _followPlayerPause ||
+        _isAudioUnavailable) {
+      return;
+    }
+    try {
+      if (_player.state == PlayerState.playing) return;
+      await _player.resume();
+    } catch (error, stackTrace) {
+      reportAudioFailure('Cymatic system resume', error, stackTrace);
     }
   }
 

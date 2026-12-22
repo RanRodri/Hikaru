@@ -703,11 +703,6 @@ class _Session extends StatelessWidget {
       children: [
         Column(
           children: [
-            const SizedBox(height: AppSpacing.s24),
-            MerkabaMudraTitle(
-              sceneIndex: sceneIndex,
-              reduceMotion: reduceMotion,
-            ),
             const Spacer(),
             MerkabaControls(
               visible: controlsVisible,
