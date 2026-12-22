@@ -70,4 +70,5 @@ node_modules/
 android/key.properties
 **/*.jks
 **/*.keystore
+pubspec.yaml
 pubspec.lock
